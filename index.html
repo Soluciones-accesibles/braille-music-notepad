@@ -354,6 +354,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insNotes"><span class="chk"></span>Otros datos…</button></li>
               <li role="separator"></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insText"><span class="chk"></span>Texto de sistema…</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insShead"><span class="chk"></span>Encabezado de sección…</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insReh"><span class="chk"></span>Guía de ensayo…</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insLyr"><span class="chk"></span>Letra…</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insHarm"><span class="chk"></span>Análisis armónico…</button></li>
@@ -663,6 +664,11 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       <ul>
         <li>Formato › Insertar › Armadura, compás y tempo (<kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>E</kbd>) abre una línea al principio de la hoja para escribirlos con el teclado braille, en el orden del encabezado musical: armadura (por ejemplo ⠩, o ⠼⠙⠣ para 4 bemoles), compás (⠼⠉⠲ para 3/4, ⠨⠉ compasillo) y, si quieres, la indicación metronómica (⠹⠶⠼⠓⠚ para negra = 80). <kbd>Enter</kbd> los pasa a los campos de la obra y quita la línea; <kbd>Escape</kbd> cancela. Las plantillas empiezan por aquí.</li>
       </ul>
+      <h4>Cambios de tonalidad, compás y tempo</h4>
+      <ul>
+        <li><b>Dentro de la música</b> (MBC 2015, 6.5 y 7.1): la armadura o el compás nuevos se escriben en la línea, entre espacios, donde aparecen en tinta; la nota siguiente lleva signo de octava. En partituras de varias partes, en la línea de cada parte.</li>
+        <li><b>Sección nueva con otro tempo o carácter</b> (MBC 2015, 1.7): Formato › Insertar › Encabezado de sección. Escribe el texto (por ejemplo, Allegro); la app lo pone en una línea propia antes del compás del cursor (en varias partes, antes de la paralela). Después del punto puedes escribir en braille, separados por espacios, la indicación metronómica (⠹⠶⠼⠁⠃⠚) y la armadura y el compás (⠩⠼⠉⠲). Esos cambios valen para todas las partes; en la transcripción el encabezado sale centrado, en la tinta aparece sobre el pentagrama y al reproducir cambia el tempo.</li>
+      </ul>
       <h4>Plantillas (Archivo › Nueva desde plantilla)</h4>
       <ul>
         <li>Crean una hoja nueva con la primera paralela preparada: el número de compás y una línea por parte con su signo, en compás sobre compás. Hay melodía, piano, voz y piano, guitarra, cuarteto de cuerdas, quinteto de viento, trío con piano, coro SATB y batería.</li>
@@ -932,7 +938,7 @@ const tupQ = n => n===2?3 : n===4?3 : n===3?2 : 2**Math.floor(Math.log2(n));
 
 function parse(cells,opts){
   opts=opts||{};
-  const T=[], E=[], PX={lyr:[],harm:[],rhf:[],guitar:false};
+  const T=[], E=[], PX={lyr:[],harm:[],rhf:[],guitar:false,shead:[]};
   // Armadura y compás iniciales: vienen de sus campos; sin indicar, sin alteraciones y 4/4
   const st={clef:'treble', key:opts.key??0, time:opts.time||[4,4]};
   // Armadura o compás escritos en la hoja antes de la primera nota: van en sus campos
@@ -1052,6 +1058,16 @@ function parse(cells,opts){
       const SL=specialLine(cells,i,e);
       if(SL){
         if(SL.kind==='lyrics'){ PX.lyr.push({start:i,end:e,text:SL.text}); tok(i,e,'text',`Letra: ${SL.text}`,['letra',SL.text.slice(0,16)]); }
+        else if(SL.kind==='shead'){
+          const F=METRO_FIG[SL.fig]||METRO_FIG[16], q=SL.bpm?SL.bpm*(SL.fig||16)/16:null;
+          PX.shead.push({start:i,end:e,text:SL.text,key:SL.key,time:SL.time,q});
+          const extra=[SL.bpm?`${F.n} = ${SL.bpm}`:'', SL.key!=null?`armadura ${SL.key===0?'sin alteraciones':Math.abs(SL.key)+(SL.key>0?' sostenido':' bemol')+(Math.abs(SL.key)>1?'s':'')}`:'', SL.time?`compás ${SL.time.join(' por ')}`:''].filter(Boolean);
+          tok(i,e,'text',`Encabezado de sección: ${SL.text}${extra.length?'; '+extra.join(', '):''}`,['sección',SL.text.slice(0,16)]);
+          if(!SL.ok) DW.push({level:'err',at:i,text:`Celda ${i+1}: en el encabezado de sección, después del punto solo van la indicación metronómica, la armadura y el compás, separados por espacios.`});
+          if(pend.length) flushPend(false);
+          decoQ.push({abc:`"^${(SL.text+(SL.bpm?` (${F.s} = ${SL.bpm})`:'')).replace(/"/g,'')}"`,mk:{kind:'words',text:SL.text,above:true,tempo:q}});
+          octWhy='Después de un encabezado de sección, la primera nota lleva signo de octava (MBC 2015, 1.7)';
+        }
         else if(SL.kind==='rhf'){ PX.rhf.push({start:i,end:e,items:SL.items}); PX.guitar=true; const fs=SL.items.map(x=>x.f).join(' '); tok(i,e,'text',`Digitación de la mano derecha: ${fs}`,['mano der.',fs.slice(0,16)]); }
         else if(SL.kind==='harm'){ PX.harm.push({start:i,end:e,items:SL.items}); tok(i,e,'text',`Análisis armónico: ${SL.items.map(x=>x.text).join(', ')}`,['análisis',SL.items.map(x=>x.text).join(' ').slice(0,16)]); }
         else { if(pend.length) flushPend(false); decoQ.push({abc:`"^${SL.text.replace(/"/g,'')}"`,mk:{kind:'rehearsal',text:SL.text}}); tok(i,e,'dyn',`Guía de ensayo ${SL.text}`,['ensayo',SL.text]); }
@@ -1686,6 +1702,11 @@ function parse(cells,opts){
     }
     ev.tupMembers=cand.slice(0,take);   // la comprobación se hace después de leer los valores ambiguos
   }
+  // Encabezado de sección: su armadura, su compás y su tempo valen para todas las partes desde el compás que sigue
+  for(const h of PX.shead){ if(h.key==null && !h.time && !h.q) continue;
+    for(const pid of partOrder){ const k=E.findIndex(e=>e.part===pid && e.cell>=h.end && (e.type==='note'||e.type==='rest')); if(k<0) continue;
+      const add=[]; if(h.key!=null) add.push({type:'key',key:h.key,cell:h.end,part:pid}); if(h.time) add.push({type:'time',time:h.time,cell:h.end,part:pid}); if(h.q) add.push({type:'tempo',q:h.q,cell:h.end,part:pid});
+      E.splice(k,0,...add); } }
   // Compases de cada parte (una sola si no hay signos de mano ni de instrumento)
   const parts=[];
   const used=partOrder.filter(pid=>E.some(e=>e.part===pid && (e.type==='note'||e.type==='rest')));
@@ -1811,7 +1832,7 @@ function parse(cells,opts){
       m.evs=out;
     }
   }
-  musical.forEach((m,idx)=>{ m.jumps=m.evs.filter(e=>e.type==='jump').map(e=>e.jt); m.rptStart=m.evs.some(e=>e.type==='rptStart'); m.rptEnd=m.evs.some(e=>e.type==='rptEnd'); const vt=m.evs.find(e=>e.type==='volta'); m.volta=vt?vt.n:null; m._next=musical[idx+1]||null; m._prev=musical[idx-1]||null; });
+  musical.forEach((m,idx)=>{ { const tq=m.evs.find(e=>e.type==='tempo'); if(tq) m.tempo=tq.q; } m.jumps=m.evs.filter(e=>e.type==='jump').map(e=>e.jt); m.rptStart=m.evs.some(e=>e.type==='rptStart'); m.rptEnd=m.evs.some(e=>e.type==='rptEnd'); const vt=m.evs.find(e=>e.type==='volta'); m.volta=vt?vt.n:null; m._next=musical[idx+1]||null; m._prev=musical[idx-1]||null; });
   musical.forEach((m,idx)=>resolveValues(m, idx===0, idx===musical.length-1));
   for(const m of musical) for(const e of m.evs) if(e.rep && e.src){ e.d=e.src.d; e.dots=e.src.dots; }
   // Grupos irregulares completos, con los valores ya leídos
@@ -2247,7 +2268,7 @@ function playPart(measures, bars){
       held[v] = ev.tie ? (H||it) : null;
       pedEnd();
     }
-    if(bars){ tmNow=m.time||tmNow||[4,4]; bars.push({t, len:mLen/16, time:tmNow}); }
+    if(bars){ tmNow=m.time||tmNow||[4,4]; bars.push({t, len:mLen/16, time:tmNow, tempo:m.tempo||null}); }
     t += (mLen + fx.reduce((s,f)=>s+f.x,0))/16;
   }
   if(ped.on) pedRel(t);
@@ -2283,7 +2304,7 @@ function toMusicXML(P,title,meta){
     else if(mk.kind==='codaSign') t='<coda/>';
     else if(mk.kind==='pedal'){ const one=ty=>`<direction placement="below"><direction-type><pedal type="${ty}" line="no"/></direction-type>${staff?`<staff>${staff}</staff>`:''}</direction>`;
       return mk.type==='tap' ? one('start')+one('stop') : one(mk.type); }
-    const J=mk.jump||'', snd = mk.kind==='segnoSign' ? '<sound segno="1"/>' : mk.kind==='codaSign' ? '<sound coda="1"/>' : /^dc/.test(J) ? '<sound dacapo="yes"/>' : /^ds/.test(J) ? '<sound dalsegno="1"/>' : J==='fine' ? '<sound fine="yes"/>' : J==='tocoda' ? '<sound tocoda="1"/>' : '';
+    const J=mk.jump||'', snd = mk.tempo ? `<sound tempo="${Math.round(mk.tempo)}"/>` : mk.kind==='segnoSign' ? '<sound segno="1"/>' : mk.kind==='codaSign' ? '<sound coda="1"/>' : /^dc/.test(J) ? '<sound dacapo="yes"/>' : /^ds/.test(J) ? '<sound dalsegno="1"/>' : J==='fine' ? '<sound fine="yes"/>' : J==='tocoda' ? '<sound tocoda="1"/>' : '';
     return t?`<direction placement="${mk.above||mk.kind==='rehearsal'||mk.kind==='segnoSign'||mk.kind==='codaSign'?'above':'below'}"><direction-type>${t}</direction-type>${staff?`<staff>${staff}</staff>`:''}${snd}</direction>`:'';
   };
   let prev={}, STAFF=0;
@@ -3141,7 +3162,9 @@ function checkSimple(P){
   if(multi){
     if(!setup.time) W.push({level:'err',text:'La partitura tiene varias partes: indica el compás en su campo, arriba de la hoja (y la armadura, si tiene alteraciones). El 4/4 por defecto solo vale cuando se escribe en una sola parte.'});
     let nl=cells.indexOf(NL); if(nl<0) nl=cells.length;
-    const first=P.tokens.find(t=>t.start<nl && !['space','line','mnum','key','time','indent','sysnum'].includes(t.kind));
+    // la primera línea de música (sin contar un encabezado de sección)
+    let a0=0; while(a0<cells.length){ let b0=a0; while(b0<cells.length && cells[b0]!==NL) b0++; if(sectionHead(cells,a0,b0)) a0=b0+1; else { nl=b0; break; } }
+    const first=P.tokens.find(t=>t.start>=a0 && t.start<nl && !['space','line','mnum','key','time','indent','sysnum'].includes(t.kind));
     if(first && first.kind!=='part') W.push({level:'err',at:first.start,text:`Celda ${first.start+1}: en una partitura de varias partes, la primera línea empieza con el signo de la parte: mano derecha o izquierda, o la abreviatura del instrumento (pestaña «Partes» del cuadro de signos).`});
   }
   if(setup.timePartial) W.push({level:'warn',text:'Compás: completa las dos cifras (por ejemplo, 3 / 4).'});
@@ -3306,6 +3329,10 @@ function cellSpeech(i, mode){
   return lab||d;
 }
 function announceAt(i, nav){ if(i<0){ announce('Inicio de la hoja'); return; }
+  { const [la,lb]=lineBounds(i), SH=cells[i]!==NL && sectionHead(cells,la,lb);
+    if(SH){ const te=la+(SH.textEnd-la); const k0=(()=>{ let k=la; while(cells[k]===SPACE) k++; return k; })();
+      if(i<te){ const nm=i===k0 ? `Encabezado de sección: ${SH.text}` : (cells[i]===B(3)&&i===te-1 ? 'Punto' : cellHint(cells[i])[1]); announce(i===k0?nm:(TXT_REV[cells[i]]!=null?(cells[i]===B(46)?'Mayúscula':TXT_REV[cells[i]]):nm)); return; }
+      announce(hdrCellName(i)); return; } }
   if(hdrEdit && i>=0 && i<hdrLineEnd()){ announce(hdrCellName(i)+(cells[i]===SPACE||readMode==='name'||(nav&&brlActive()&&brlTable==='uni')?'':', puntos '+dotsSay(cells[i]))); return; } if(i>=cells.length){ announce(cells.length?'Fin de la hoja':'La hoja está vacía'); return; }
   // «Puntos de la celda»: al moverse, el lector de pantalla ya lee los puntos del carácter braille Unicode; la aplicación no los repite
   if(nav && readMode==='dots' && brlActive() && brlTable==='uni') return;
@@ -4216,7 +4243,9 @@ function flowPart(id, ks, map, nums, W, mode){
 const marginDigits=n=> norm==='once' ? upDigits(n) : loDigits(n);
 function layoutLines(fmt){
   fmt=fmt||layout.format;
-  const raw=()=>{ const o=[]; let l=[]; for(const c of cells){ if(c===NL){ o.push({c:l,g:null}); l=[]; } else l.push(c); } o.push({c:l,g:null}); return o; };
+  const raw=()=>{ const o=[]; let l=[];
+    const flush=()=>{ const H=l.length && sectionHead(l,0,l.length); if(H){ let k=0; while(l[k]===SPACE) k++; centered(l.slice(k)).forEach(x=>o.push({c:x,g:null})); } else o.push({c:l,g:null}); l=[]; };
+    for(const c of cells){ if(c===NL) flush(); else l.push(c); } flush(); return o; };
   if(fmt==='asis' || !P || !cells.length || hasTextLines()) return raw();
   const {order,map}=partChunks(P,cells); if(!order.length) return raw();
   const W=layout.w, lines=[];
@@ -4678,20 +4707,21 @@ function hdrLineEnd(){ const k=cells.indexOf(NL); return k<0?cells.length:k; }
 function readHdr(cs){
   let i=0, key=null, time=null, fig=null, bpm=null;
   const skip=()=>{ while(cs[i]===SPACE) i++; };
-  skip();
-  // armadura: 1 a 3 sostenidos o bemoles seguidos, o signo de número + cifra + alteración; también becuadro (sin alteraciones)
-  if(cs[i]===B(146)||cs[i]===B(126)){ const a=cs[i]; let n=0; while(cs[i]===a){ n++; i++; } key=a===B(146)?n:-n; }
-  else if(cs[i]===B(16) && (cs[i+1]===SPACE || cs[i+1]===NUM || cs[i+1]==null)){ key=0; i++; }
-  else if(cs[i]===NUM && UPN(cs[i+1])!=null){ let j=i+1, n=''; while(UPN(cs[j])!=null){ n+=UPN(cs[j]); j++; } if(cs[j]===B(146)||cs[j]===B(126)){ key=(cs[j]===B(146)?1:-1)*Number(n); i=j+1; } }
-  skip();
-  // compás: signo de número + cifras superiores + cifras inferiores; o compasillo y compás partido
-  if(cs[i]===NUM && UPN(cs[i+1])!=null){ let j=i+1, a='', b=''; while(UPN(cs[j])!=null){ a+=UPN(cs[j]); j++; } while(LOWER[cs[j]]!==undefined && cs[j]!==B(3)){ b+=LOWER[cs[j]]; j++; } if(b){ time=[Number(a),Number(b)]; i=j; } }
-  else if((cs[i]===B(46)||cs[i]===B(456)) && cs[i+1]===B(14)){ time=cs[i]===B(46)?[4,4]:[2,2]; i+=2; }
-  skip();
-  // indicación metronómica: figura (do con su valor), puntillo opcional, 2-3-5-6 y el número
-  if(cs[i]!=null && NOTE_PITCH[cs[i]&PMASK]!==undefined){ const c=cs[i], d=c&DMASK, units={[B(36)]:64,[B(3)]:32,[B(6)]:16,0:8}[d];
-    let j=i+1, dot=false; if(cs[j]===B(3)){ dot=true; j++; }
-    if(cs[j]===B(2356) && cs[j+1]===NUM){ j+=2; let n=''; while(UPN(cs[j])!=null){ n+=UPN(cs[j]); j++; } if(n && units){ fig=dot?units*1.5:units; bpm=Number(n); i=j; } } }
+  const tryKey=()=>{ if(key!=null) return false;
+    if(cs[i]===B(146)||cs[i]===B(126)){ const a=cs[i]; let n=0; while(cs[i]===a){ n++; i++; } key=a===B(146)?n:-n; return true; }
+    if(cs[i]===B(16) && (cs[i+1]===SPACE || cs[i+1]===NUM || cs[i+1]==null)){ key=0; i++; return true; }
+    if(cs[i]===NUM && UPN(cs[i+1])!=null){ let j=i+1, n=''; while(UPN(cs[j])!=null){ n+=UPN(cs[j]); j++; } if(cs[j]===B(146)||cs[j]===B(126)){ key=(cs[j]===B(146)?1:-1)*Number(n); i=j+1; return true; } }
+    return false; };
+  const tryTime=()=>{ if(time) return false;
+    if(cs[i]===NUM && UPN(cs[i+1])!=null){ let j=i+1, a='', b=''; while(UPN(cs[j])!=null){ a+=UPN(cs[j]); j++; } while(LOWER[cs[j]]!==undefined && cs[j]!==B(3)){ b+=LOWER[cs[j]]; j++; } if(b){ time=[Number(a),Number(b)]; i=j; return true; } }
+    if((cs[i]===B(46)||cs[i]===B(456)) && cs[i+1]===B(14)){ time=cs[i]===B(46)?[4,4]:[2,2]; i+=2; return true; }
+    return false; };
+  const tryMetro=()=>{ if(bpm) return false;
+    if(cs[i]!=null && NOTE_PITCH[cs[i]&PMASK]!==undefined){ const c=cs[i], units={[B(36)]:64,[B(3)]:32,[B(6)]:16,0:8}[c&DMASK];
+      let j=i+1, dot=false; if(cs[j]===B(3)){ dot=true; j++; }
+      if(cs[j]===B(2356) && cs[j+1]===NUM){ j+=2; let n=''; while(UPN(cs[j])!=null){ n+=UPN(cs[j]); j++; } if(n && units){ fig=dot?units*1.5:units; bpm=Number(n); i=j; return true; } } }
+    return false; };
+  for(let g=0; g<6; g++){ skip(); if(i>=cs.length) break; if(!(tryKey()||tryTime()||tryMetro())) break; }
   skip();
   return {key,time,fig,bpm,ok:i>=cs.length};
 }
@@ -4714,6 +4744,14 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); applyHdr(); }
   else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); cancelHdr(); }
 },true);
+// Tiempo en segundos de una posición en negras, con los cambios de tempo de los encabezados de sección
+function timeMapOf(P){
+  const bars=[]; { const pp=partsOf(P); if(pp.length) playPart(pp[0].measures, bars); }
+  const segs=[{t:0,s:0,q:tempoQ()}];
+  for(const br of bars) if(br.tempo){ const L=segs[segs.length-1]; segs.push({t:br.t, s:L.s+(br.t-L.t)*60/L.q, q:Math.max(20,Math.min(400,br.tempo))}); }
+  const sec=t=>{ let L=segs[0]; for(const g of segs){ if(g.t<=t+1e-9) L=g; else break; } return L.s+(t-L.t)*60/L.q; };
+  return {sec, segs, bars};
+}
 // ---------- Metrónomo y cuenta de inicio ----------
 let metroOn=false, countIn=0;
 try{ metroOn=localStorage.getItem(STORE+'-metro')==='1'; const c=Number(localStorage.getItem(STORE+'-countin')); if([0,1,2].includes(c)) countIn=c; }catch(e){}
@@ -4756,7 +4794,7 @@ $('#playBtn').addEventListener('click',async()=>{
   master.connect(comp); comp.connect(ctx.destination);
   const nParts=Object.keys(vp).length, partGain=1/Math.sqrt(Math.max(1,nParts));
   // Compases tal como se tocan (con repeticiones y saltos), para el metrónomo y la cuenta de inicio
-  const bars=[]; { const pp=partsOf(P); if(pp.length) playPart(pp[0].measures, bars); }
+  const TM=timeMapOf(P), bars=TM.bars;
   let cin=0; const clicks=[];
   if(countIn && bars.length){ const {full,b}=beatOf(bars[0].time), pick=bars[0].len<full-1e-6 ? full-bars[0].len : 0;
     cin=countIn*full+pick; for(let p=0; p<cin-1e-6; p+=b) clicks.push({t:p, acc:Math.abs(p%full)<1e-6, cnt:true}); }
@@ -4764,10 +4802,10 @@ $('#playBtn').addEventListener('click',async()=>{
   const metro=ctx.createGain(); metro.gain.value=metroOn?1:0; metro.connect(master);
   playing={timers:[],nodes:[],master,metro};
   for(const c of clicks) playing.nodes.push(metroClick(ctx,master,ctx.currentTime+0.12+c.t*q,c.acc,0.5));
-  for(const c of metroBeats(bars)) playing.nodes.push(metroClick(ctx,metro,t0+c.t*q,c.acc,0.45));
+  for(const c of metroBeats(bars)) playing.nodes.push(metroClick(ctx,metro,t0+TM.sec(c.t),c.acc,0.45));
   for(const it of seq){
     const [vid,tr]=vp[it.ev.part||'main'], rec=vid!=='synth' && setReady(vid);
-    const st=t0+it.t*q, du=Math.max(0.05,it.dur*q*(it.snd??1));
+    const st=t0+TM.sec(it.t), du=Math.max(0.05,(TM.sec(it.t+it.dur)-TM.sec(it.t))*(it.snd??1));
     const amp=(it.amp??1)/Math.sqrt(Math.max(1,it.midis.length))*partGain;
     for(const m of it.midis){
       const n=playVoice(ctx,master,rec?vid:'synth',m+tr,st,du,rec?Math.min(1.6,amp):amp*(vid==='synth'?1:0.55));
@@ -4777,7 +4815,7 @@ $('#playBtn').addEventListener('click',async()=>{
     playing.timers.push(setTimeout(()=>{ if(!playing) return; playingRange=[tok.start, it.ev.cellEnd??tok.end]; playingEv=it.ev; renderBraille(); highlightInk(); }, (st-ctx.currentTime)*1000));
   }
   const endT=Math.max(...seq.map(s=>s.t+s.dur));
-  playing.timers.push(setTimeout(stopPlay,((t0+endT*q)-ctx.currentTime)*1000+500));
+  playing.timers.push(setTimeout(stopPlay,((t0+TM.sec(endT))-ctx.currentTime)*1000+500));
   $('#playBtn').textContent='■ Detener'; syncPlayMenu();
 });
 $('#instrument').addEventListener('change',e=>{ setSound(e.target.value); announce('Sonido: '+VOICES[sound].n.toLowerCase()); });
@@ -5093,8 +5131,20 @@ function decodeHarm(cs,a,b){
 const HARM_TOKEN=/^([A-Ga-g][♯♭]?:)?[ivxIVX]+|^[A-Ga-g][♯♭]?:$/;
 // Líneas propias: letra (5-6·2-3, Manual Internacional 16-b), análisis armónico (empieza con un espacio, o con 5-6·3-4-5 y espacio)
 // y guía de ensayo (|A|, sola en su línea: Manual Internacional 20-e; MBC 2015, 24.2)
+// Encabezado de sección (BANA 1.7): texto con punto final y, separados por espacios, indicación metronómica, armadura y compás.
+// En la hoja va en su línea, empezando con un espacio; en la transcripción sale centrado.
+function sectionHead(cs,a,b){
+  if(cs[a]!==SPACE) return null;
+  let k=a; while(k<b && cs[k]===SPACE) k++;
+  let j=k; while(j<b && !(cs[j]===B(3) && (j+1===b || cs[j+1]===SPACE))){ if(!isTxtCell(cs[j])) return null; j++; }
+  if(j>=b) return null;
+  const text=decodeText(cs,k,j); if(!/[a-záéíóúüñ]{2}/i.test(text)) return null;
+  const rest=cs.slice(j+1,b), H=readHdr(rest);
+  return {kind:'shead', text, textEnd:j+1, ...H};
+}
 function specialLine(cs,a,b){
   if(b<=a) return null;
+  { const H=sectionHead(cs,a,b); if(H) return H; }
   if(cs[a]===B(56) && cs[a+1]===B(23)) return {kind:'lyrics', text:decodeText(cs,a+2,b)};
   // Digitación de la mano derecha (cuerdas pulsadas): línea aparte, debajo de la música, con p, i, m, a, c y x bajo cada nota (MBC 2015, 26.7; Manual Internacional 8-aj)
   if(cs[a]===SPACE){ const items=[]; let ok=true;
@@ -5248,6 +5298,7 @@ const INS={
   arranger:{t:'Insertar arreglo',l:'Arreglo',meta:'#mArranger'}, tempo:{t:'Insertar tempo o carácter',l:'Tempo o carácter (p. ej., Allegro moderato)',meta:'#mTempo'},
   copyright:{t:'Insertar copyright',l:'Copyright',meta:'#mCopyright'}, notes:{t:'Insertar otros datos',l:'Otros datos (fuente, edición, notas para el lector)',meta:'#mNotes',area:true},
   text:{t:'Insertar texto de sistema',l:'Texto (p. ej., a tempo, rit., poco a poco cresc.)',d:'Se escribe en el cursor con el signo de palabra 3-4-5: una o dos palabras van sin espacios, cada una con su signo; un texto más largo va entre signos de palabra y seguido de un espacio (Manual Internacional, 10-g y 10-h). Ponga el cursor antes de la nota a la que se refiere; esa nota lleva signo de octava.'},
+  shead:{t:'Insertar encabezado de sección',l:'Texto del encabezado (p. ej., Allegro, Tempo di valse)',d:'Para una sección nueva con otro tempo o carácter (MBC 2015, 1.7). Se escribe en una línea propia antes del compás del cursor; después del punto podrás escribir en braille, separados por espacios, la indicación metronómica y la armadura y el compás nuevos. En la transcripción sale centrado, y sus cambios valen para todas las partes.'},
   reh:{t:'Insertar guía de ensayo',l:'Letra o número de ensayo (p. ej., A)',d:'Se escribe entre signos de palabra, en una línea propia encima de la línea del cursor (Manual Internacional, 20-e; MBC 2015, 24.2). Conviene que esa línea empiece en el compás de la guía.'},
   lyr:{t:'Insertar letra',l:'Letra de la línea del cursor',d:'Se escribe en una línea propia, con el prefijo de texto vocal 5-6·2-3, antes de la línea de música (Manual Internacional, 16-b). Las sílabas se reparten solas entre las notas; si alguna palabra se separa distinto, escríbala con guiones (can-ción). Una ligadura entre notas indica que se canta una sola sílaba sobre ellas.',area:true},
   harm:{t:'Insertar análisis armónico',l:'Acorde (p. ej., I, V7, ii6/5, vii°7, V7/V, C:)',d:'Se escribe en una línea aparte debajo de la música, alineado con la nota del cursor (Manual Internacional, 12-cc; MBC 2015, 30.4). Mayúsculas y minúsculas como en el original; las cifras se escriben de abajo arriba.'},
@@ -5268,7 +5319,7 @@ $('#dlgIns').addEventListener('close',()=>{
   dlgReturn=sheetEl;
   if(I.meta){ const el=$(I.meta); el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); announce(v.trim()?`${I.l.replace(/ \(.*$/,'')}: ${v.trim()}`:`${I.l.replace(/ \(.*$/,'')}: quitado`); return; }
   if(!v.trim()) return;
-  ({text:insText, reh:insReh, lyr:insLyr, harm:insHarm, figs:insFigs})[insKind](v.trim());
+  ({text:insText, reh:insReh, lyr:insLyr, harm:insHarm, figs:insFigs, shead:insShead})[insKind](v.trim());
 });
 function insText(v){
   const cs=wordSignCells(v), nx=cells[caret]; let sep=false;
@@ -5282,6 +5333,21 @@ function addOctaveAfter(pos,sep){
   const nc=noteCol(ev,cells); for(let k=ev.cell;k<nc;k++) if(OCT[cells[k]]!==undefined) return;
   const o=Math.floor(ev.notes[0].abs/7), c=OCT_OF[o]; if(c==null) return;
   const keep=caret; cells.splice(nc,0,c); if(sep && nc===pos && cells[pos-1]===B(3)){ cells.splice(pos-1,1); } caret=keep-(sep && nc===pos?1:0); update(); announce('Texto insertado; se agregó el signo de octava de la nota siguiente');
+}
+function insShead(v){
+  let words=v.trim(); if(!/[.!?…]$/.test(words)) words+='.';
+  const tc=textCells(words.replace(/[.!?…]$/,'')), line=[SPACE,SPACE,...tc,B(3)];
+  snapshot();
+  const multi=(P.parts||[]).length>1;
+  let [a]=lineBounds(caret);
+  if(multi){ // antes de la paralela del cursor: se sube mientras las líneas sean de la misma paralela (empiezan con espacios)
+    while(a>0){ const [pa]=lineBounds(a-1); if(cells[a]===SPACE && !specialLine(cells,a,lineBounds(a)[1])) a=pa; else break; } }
+  else { // una sola parte: la sección empieza en el compás del cursor; si está a mitad de línea, ese compás pasa a la línea siguiente
+    let m=Math.min(caret,cells.length); while(m>a && cells[m-1]!==SPACE) m--;
+    if(m>a){ cells[m-1]=NL; a=m; } }
+  cells.splice(a,0,...line,NL); caret=a+line.length; navOn=false; update();
+  if(!multi) addOctaveAfter(a+line.length+1,false);   // la primera nota de la sección lleva signo de octava
+  announce(`Encabezado de sección «${words}» insertado. Si cambian, escribe ahora en braille, después de un espacio, la indicación metronómica, y después de otro espacio la armadura y el compás. Flecha abajo vuelve a la música.`);
 }
 function insReh(v){
   const t=v.toUpperCase(), cs=[B(345)];
@@ -5320,7 +5386,7 @@ function insFigs(v){
 Object.assign(COMMANDS,{
   insTitle:[()=>openIns('title'),1], insSubtitle:[()=>openIns('subtitle'),1], insComposer:[()=>openIns('composer'),1], insLyricist:[()=>openIns('lyricist'),1],
   insArranger:[()=>openIns('arranger'),1], insTempo:[()=>openIns('tempo'),1], insCopyright:[()=>openIns('copyright'),1], insNotes:[()=>openIns('notes'),1],
-  insText:[()=>openIns('text'),1], insReh:[()=>openIns('reh'),1], insLyr:[()=>openIns('lyr'),1], insHarm:[()=>openIns('harm'),1], insFigs:[()=>openIns('figs'),1], insHdr:[()=>startHdr(),1], insRhf:[()=>{ sheetEl.focus({preventScroll:true}); startRhf(); },1],
+  insText:[()=>openIns('text'),1], insReh:[()=>openIns('reh'),1], insLyr:[()=>openIns('lyr'),1], insHarm:[()=>openIns('harm'),1], insFigs:[()=>openIns('figs'),1], insShead:[()=>openIns('shead'),1], insHdr:[()=>startHdr(),1], insRhf:[()=>{ sheetEl.focus({preventScroll:true}); startRhf(); },1],
   meta:[()=>openIns('title'),1]
 });
 
@@ -5359,8 +5425,10 @@ function midiFile(){
   const str=s=>[...s].map(c=>c.charCodeAt(0)&255);
   const u32=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];
   const tracks=[]; let ch=0;
-  const tempo=Math.round(60000000/bpm);
-  tracks.push([0,255,81,3,(tempo>>16)&255,(tempo>>8)&255,tempo&255, ...vlq(0),255,3,...vlq(str(title||'Partitura').length),...str(title||'Partitura'), 0,255,47,0]);
+  { const TM=timeMapOf(P), tr0=[]; let last=0;
+    TM.segs.forEach(g=>{ const tick=Math.round(g.t*TPQ), us=Math.round(60000000/g.q); tr0.push(...vlq(tick-last),255,81,3,(us>>16)&255,(us>>8)&255,us&255); last=tick; });
+    tr0.push(...vlq(0),255,3,...vlq(str(title||'Partitura').length),...str(title||'Partitura'), 0,255,47,0);
+    tracks.push(tr0); }
   for(const [pid,items] of Object.entries(parts)){
     const [vid,tr]=voiceForPart(pid), drum=GM_DRUM[vid]!=null, c = drum ? 9 : (ch===9?++ch:ch)%16; if(!drum) ch++;
     const evs=[];
@@ -5392,14 +5460,14 @@ async function exportMp3(){
   const vp={}; for(const it of seq){ const pid=it.ev.part||'main'; if(!vp[pid]) vp[pid]=voiceForPart(pid); }
   try{ getCtx(); }catch(e){}
   await Promise.all([...new Set(Object.values(vp).map(v=>v[0]))].filter(id=>!setReady(id)).map(loadSet));
-  const bpm=tempoQ(), q=60/bpm, endT=Math.max(...seq.map(s=>s.t+s.dur)), SR=44100, len=Math.ceil((endT*q+3)*SR);
+  const TM=timeMapOf(P), endT=Math.max(...seq.map(s=>s.t+s.dur)), SR=44100, len=Math.ceil((TM.sec(endT)+3)*SR);
   const ctx=new OfflineAudioContext(1,len,SR);
   const master=ctx.createGain(); master.gain.value=0.9;
   const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-12; comp.ratio.value=4; master.connect(comp); comp.connect(ctx.destination);
   const partGain=1/Math.sqrt(Math.max(1,Object.keys(vp).length)), t0=0.1;
   for(const it of seq){
     const [vid,tr]=vp[it.ev.part||'main'], rec=vid!=='synth' && setReady(vid);
-    const st=t0+it.t*q, du=Math.max(0.05,it.dur*q*(it.snd??1)), amp=(it.amp??1)/Math.sqrt(Math.max(1,it.midis.length))*partGain;
+    const st=t0+TM.sec(it.t), du=Math.max(0.05,(TM.sec(it.t+it.dur)-TM.sec(it.t))*(it.snd??1)), amp=(it.amp??1)/Math.sqrt(Math.max(1,it.midis.length))*partGain;
     for(const m of it.midis) playVoice(ctx,master,rec?vid:'synth',m+tr,st,du,rec?Math.min(1.6,amp):amp*(vid==='synth'?1:0.55));
   }
   const buf=await ctx.startRendering(), data=buf.getChannelData(0);
