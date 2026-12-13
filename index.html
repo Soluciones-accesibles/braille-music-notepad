@@ -343,6 +343,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <ul class="menu" role="menu" id="mnFormat" aria-label="Formato" hidden>
           <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnIns"><span class="chk"></span>Insertar<span class="sc" aria-hidden="true">▸</span></button>
             <ul class="menu sub" role="menu" id="mnIns" aria-label="Insertar" hidden>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insHdr" aria-keyshortcuts="Control+Shift+E"><span class="chk"></span>Armadura, compás y tempo (en braille)<span class="sc">Ctrl+Mayús+E</span></button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insTitle" aria-keyshortcuts="Control+Shift+D"><span class="chk"></span>Título…<span class="sc">Ctrl+Mayús+D</span></button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insSubtitle"><span class="chk"></span>Subtítulo…</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insComposer"><span class="chk"></span>Compositor…</button></li>
@@ -658,6 +659,10 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>Los platillos, el triángulo, la caja y el bombo suenan con su golpe, sin altura. La batería (categoría Percusión del cuadro de signos: hi-hat, caja, bombo, toms, ride, crash, aro y cencerro) suena con el kit Standard de MS Basic; si la obra tiene batería, la caja y el bombo suenan como los de la batería. En la tinta, cada instrumento de percusión va en un pentagrama de una línea, con cabeza en x en el hi-hat y los platillos. Ejemplo en Archivo › Ejemplos › Ritmo de rock.</li>
         <li>Cada instrumento se descarga la primera vez que suena (alrededor de 1 MB); mientras tanto el botón dice «Cargando…».</li>
       </ul>
+      <h4>Armadura, compás y tempo en braille</h4>
+      <ul>
+        <li>Formato › Insertar › Armadura, compás y tempo (<kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>E</kbd>) abre una línea al principio de la hoja para escribirlos con el teclado braille, en el orden del encabezado musical: armadura (por ejemplo ⠩, o ⠼⠙⠣ para 4 bemoles), compás (⠼⠉⠲ para 3/4, ⠨⠉ compasillo) y, si quieres, la indicación metronómica (⠹⠶⠼⠓⠚ para negra = 80). <kbd>Enter</kbd> los pasa a los campos de la obra y quita la línea; <kbd>Escape</kbd> cancela. Las plantillas empiezan por aquí.</li>
+      </ul>
       <h4>Plantillas (Archivo › Nueva desde plantilla)</h4>
       <ul>
         <li>Crean una hoja nueva con la primera paralela preparada: el número de compás y una línea por parte con su signo, en compás sobre compás. Hay melodía, piano, voz y piano, guitarra, cuarteto de cuerdas, quinteto de viento, trío con piano, coro SATB y batería.</li>
@@ -743,6 +748,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <tr><td>Alt + O</td><td>Menú Formato: Insertar título, compositor y demás datos, texto de sistema, guía de ensayo, letra, análisis armónico y bajo cifrado</td></tr>
         <tr><td>Ctrl + Mayús + R (o P)</td><td>Escuchar o detener</td></tr>
         <tr><td>Ctrl + Mayús + F y una letra</td><td>Con el cursor en una nota: escribe debajo la digitación de la mano derecha de la guitarra (p, i, m, a, c; x = ch). Retroceso la borra</td></tr>
+        <tr><td>Ctrl + Mayús + E</td><td>Escribir en braille la armadura, el compás y el tempo (Enter los aplica, Escape cancela)</td></tr>
         <tr><td>Ctrl + Mayús + M</td><td>Activar o desactivar el metrónomo (también durante la reproducción)</td></tr>
         <tr><td>Alt + R</td><td>Menú Reproducción: escuchar, tempo, instrumento, metrónomo y cuenta de inicio</td></tr>
         <tr><td>F7 · Mayús + F7</td><td>Aviso siguiente · anterior</td></tr>
@@ -3299,7 +3305,8 @@ function cellSpeech(i, mode){
     const ev=t&&(t.ev||null); if(t && t.kind==='interval') return ''; if(ev && ev.type==='note') return ''; }
   return lab||d;
 }
-function announceAt(i, nav){ if(i<0){ announce('Inicio de la hoja'); return; } if(i>=cells.length){ announce(cells.length?'Fin de la hoja':'La hoja está vacía'); return; }
+function announceAt(i, nav){ if(i<0){ announce('Inicio de la hoja'); return; }
+  if(hdrEdit && i>=0 && i<hdrLineEnd()){ announce(hdrCellName(i)+(cells[i]===SPACE||readMode==='name'||(nav&&brlActive()&&brlTable==='uni')?'':', puntos '+dotsSay(cells[i]))); return; } if(i>=cells.length){ announce(cells.length?'Fin de la hoja':'La hoja está vacía'); return; }
   // «Puntos de la celda»: al moverse, el lector de pantalla ya lee los puntos del carácter braille Unicode; la aplicación no los repite
   if(nav && readMode==='dots' && brlActive() && brlTable==='uni') return;
   // En un espacio el lector ya dice «espacio»: la aplicación dice solo qué separa (p. ej. «Barra de compás»)
@@ -4042,7 +4049,8 @@ function loadTemplate(k){
   setSound(T.sound || (sound==='guitar' ? 'piano' : sound));
   update(); sheetEl.focus({preventScroll:true});
   const names=T.parts.map(id=>partInfo(id).name).join(', ');
-  announce(`Nueva partitura: ${T.n}.`+(names?` Partes: ${names}. Escribe el primer compás de ${partInfo(T.parts[0]).name}; Enter pasa a la parte siguiente. Indica la armadura y el compás en sus campos, arriba de la hoja.`:' Hoja vacía.')+(T.tip?' '+T.tip:''));
+  startHdr({back:caret, pre:`Nueva partitura: ${T.n}.`+(names?` Partes: ${names}.`:'')});
+  hdrEdit.after=`Ahora escribe el primer compás`+(names?` de ${partInfo(T.parts[0]).name}; Enter pasa a la parte siguiente.`:'.')+(T.tip?' '+T.tip:'');
 }
 function loadExample(k){ const ex=EXAMPLES[k]; $('#ioMsg').hidden=true; snapshot(); const h=stripHeader(ex.cells); cells=h.cells.slice(); caret=cells.length; setup={...blankSetup(), key:h.key??0, time:h.time, bpm:ex.bpm||null}; syncSetupUI(); setMeta(ex.title,ex.meta); update(); sheetEl.focus({preventScroll:true}); announce('Ejemplo cargado: '+ex.title); }
 function newSheet(){ snapshot(); cells=[]; caret=0; setup=blankSetup(); syncSetupUI(); setMeta('',{}); update(); sheetEl.focus(); announce('Hoja nueva'); }
@@ -4577,6 +4585,7 @@ const SHORTCUTS={
   KeyD:()=>openIns('title'),
   KeyL:()=>nextReadMode(),
   KeyM:()=>setMetro(!metroOn),
+  KeyE:()=>startHdr(),
   KeyF:()=>{ sheetEl.focus({preventScroll:true}); startRhf(); },
 };
 document.addEventListener('keydown',e=>{
@@ -4634,6 +4643,76 @@ document.addEventListener('keydown',e=>{
   if(err){ announce(err); return; }
   caret=keep; navOn=true; update();
   announce(del ? 'Digitación borrada' : 'Mano derecha '+rhfSay(f)+' bajo '+cellName(caretNoteCell(T)).replace(/, mano derecha .*$/,''));
+},true);
+// ---------- Encabezado musical en braille: armadura, compás e indicación metronómica ----------
+// Se escribe con el teclado braille en una línea provisional al principio de la hoja; Enter lo pasa a los campos
+// (armadura, compás y tempo) y quita la línea; Escape la quita sin cambiar nada.
+let hdrEdit=null;
+function startHdr(opts){
+  if(hdrEdit){ announce('Ya estás escribiendo el encabezado: Enter lo aplica, Escape lo cancela'); return; }
+  closeMenus && closeMenus();
+  snapshot();
+  const cs=[...keyCells(setup.key), ...timeCells(setup.time)], mc=metroCells();
+  if(mc.length){ if(cs.length) cs.push(SPACE); cs.push(...mc); }
+  cells.splice(0,0,...cs,NL);
+  hdrEdit={back:(opts&&opts.back!=null?opts.back:caret)+cs.length+1, len:cs.length};
+  caret=cs.length; navOn=false; update(); sheetEl.focus({preventScroll:true});
+  announce((opts&&opts.pre?opts.pre+' Primero, el encabezado musical':'Encabezado musical')+': escribe en braille la armadura, el compás y, si quieres, la indicación metronómica, por ejemplo negra igual a 80. Enter lo aplica; Escape cancela.'+(cs.length?' Ya está escrito el actual; puedes borrarlo y escribirlo de nuevo.':''));
+}
+// Lectura de cada celda mientras se escribe el encabezado
+function hdrCellName(i){
+  const c=cells[i], p=cells[i-1];
+  if(c===SPACE) return 'Espacio';
+  if(c===B(146)) return 'Sostenido'; if(c===B(126)) return 'Bemol'; if(c===B(16)) return 'Becuadro';
+  if(c===NUM) return 'Signo de número'; if(c===B(2356)) return 'Igual (indicación metronómica)';
+  if(c===B(3)) return 'Puntillo'; if((c===B(46)||c===B(456)) && cells[i+1]===B(14)) return c===B(46)?'Compasillo':'Compás partido';
+  // cifras: superiores tras el signo de número o tras otra superior; inferiores tras las superiores
+  let k=i-1; while(k>=0 && UPN(cells[k])!=null) k--; const afterNum = k>=0 && cells[k]===NUM && k<i;
+  if(afterNum && UPN(c)!=null) return 'Número '+UPN(c);
+  if(LOWER[c]!==undefined) return LOWER[c]+', cifra inferior';
+  if(NOTE_PITCH[c&PMASK]!==undefined){ const u={[B(36)]:'redonda',[B(3)]:'blanca',[B(6)]:'negra',0:'corchea'}[c&DMASK]; return 'Figura: '+u; }
+  return 'Signo no válido en el encabezado';
+}
+function hdrLineEnd(){ const k=cells.indexOf(NL); return k<0?cells.length:k; }
+// Lee armadura, compás e indicación metronómica de las celdas de la línea
+function readHdr(cs){
+  let i=0, key=null, time=null, fig=null, bpm=null;
+  const skip=()=>{ while(cs[i]===SPACE) i++; };
+  skip();
+  // armadura: 1 a 3 sostenidos o bemoles seguidos, o signo de número + cifra + alteración; también becuadro (sin alteraciones)
+  if(cs[i]===B(146)||cs[i]===B(126)){ const a=cs[i]; let n=0; while(cs[i]===a){ n++; i++; } key=a===B(146)?n:-n; }
+  else if(cs[i]===B(16) && (cs[i+1]===SPACE || cs[i+1]===NUM || cs[i+1]==null)){ key=0; i++; }
+  else if(cs[i]===NUM && UPN(cs[i+1])!=null){ let j=i+1, n=''; while(UPN(cs[j])!=null){ n+=UPN(cs[j]); j++; } if(cs[j]===B(146)||cs[j]===B(126)){ key=(cs[j]===B(146)?1:-1)*Number(n); i=j+1; } }
+  skip();
+  // compás: signo de número + cifras superiores + cifras inferiores; o compasillo y compás partido
+  if(cs[i]===NUM && UPN(cs[i+1])!=null){ let j=i+1, a='', b=''; while(UPN(cs[j])!=null){ a+=UPN(cs[j]); j++; } while(LOWER[cs[j]]!==undefined && cs[j]!==B(3)){ b+=LOWER[cs[j]]; j++; } if(b){ time=[Number(a),Number(b)]; i=j; } }
+  else if((cs[i]===B(46)||cs[i]===B(456)) && cs[i+1]===B(14)){ time=cs[i]===B(46)?[4,4]:[2,2]; i+=2; }
+  skip();
+  // indicación metronómica: figura (do con su valor), puntillo opcional, 2-3-5-6 y el número
+  if(cs[i]!=null && NOTE_PITCH[cs[i]&PMASK]!==undefined){ const c=cs[i], d=c&DMASK, units={[B(36)]:64,[B(3)]:32,[B(6)]:16,0:8}[d];
+    let j=i+1, dot=false; if(cs[j]===B(3)){ dot=true; j++; }
+    if(cs[j]===B(2356) && cs[j+1]===NUM){ j+=2; let n=''; while(UPN(cs[j])!=null){ n+=UPN(cs[j]); j++; } if(n && units){ fig=dot?units*1.5:units; bpm=Number(n); i=j; } } }
+  skip();
+  return {key,time,fig,bpm,ok:i>=cs.length};
+}
+const UPN=c=>{ const k=UP_CELL_REV[c]; return k==null?null:k; };
+const UP_CELL_REV=(()=>{ const o={}; for(const [d,c] of Object.entries(UP_CELL)) o[B(c)]=d; return o; })();
+function applyHdr(){
+  const e=hdrLineEnd(), cs=cells.slice(0,e), H=readHdr(cs);
+  if(!H.ok){ announce('No entiendo todo lo escrito. Escribe la armadura, el compás y la indicación metronómica, por ejemplo: sostenido, signo de número 3 4, negra igual a 80. Escape cancela.'); return; }
+  const back=hdrEdit.back - (hdrEdit.len - e), after=hdrEdit.after||''; hdrEdit=null;
+  cells.splice(0,e+1);
+  if(cs.some(c=>c!==SPACE)){ setup.key=H.key; setup.time=H.time; setup.timePartial=false; if(H.bpm){ setup.fig=[8,12,16,24,32,48].includes(H.fig)?H.fig:16; setup.bpm=Math.max(20,Math.min(400,H.bpm)); } else setup.bpm=null; }
+  caret=Math.max(0,Math.min(cells.length, back-e-1)); navOn=false; syncSetupUI(); update(); sheetEl.focus({preventScroll:true});
+  const F=METRO_FIG[setup.fig]||METRO_FIG[16];
+  announce(`Encabezado aplicado. Armadura: ${setup.key==null?'sin indicar':setup.key===0?'sin alteraciones':Math.abs(setup.key)+(setup.key>0?' sostenido':' bemol')+(Math.abs(setup.key)>1?'s':'')}. Compás: ${setup.time?setup.time.join(' por '):'sin indicar'}. Tempo: ${setup.bpm?F.n+' igual a '+setup.bpm:'sin indicar'}.`+(after?' '+after:''));
+}
+function cancelHdr(){ const e=hdrLineEnd(), back=hdrEdit.back-(hdrEdit.len-e), after=hdrEdit.after||''; hdrEdit=null; cells.splice(0,e+1); caret=Math.max(0,Math.min(cells.length,back-e-1)); update(); sheetEl.focus({preventScroll:true}); announce('Encabezado cancelado.'+(after?' '+after:'')); }
+document.addEventListener('keydown',e=>{
+  if(!hdrEdit || e.ctrlKey || e.altKey || e.metaKey) return;
+  const a=document.activeElement; if(a!==sheetEl && a!==brlEl) return;
+  if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); applyHdr(); }
+  else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); cancelHdr(); }
 },true);
 // ---------- Metrónomo y cuenta de inicio ----------
 let metroOn=false, countIn=0;
@@ -5241,7 +5320,7 @@ function insFigs(v){
 Object.assign(COMMANDS,{
   insTitle:[()=>openIns('title'),1], insSubtitle:[()=>openIns('subtitle'),1], insComposer:[()=>openIns('composer'),1], insLyricist:[()=>openIns('lyricist'),1],
   insArranger:[()=>openIns('arranger'),1], insTempo:[()=>openIns('tempo'),1], insCopyright:[()=>openIns('copyright'),1], insNotes:[()=>openIns('notes'),1],
-  insText:[()=>openIns('text'),1], insReh:[()=>openIns('reh'),1], insLyr:[()=>openIns('lyr'),1], insHarm:[()=>openIns('harm'),1], insFigs:[()=>openIns('figs'),1], insRhf:[()=>{ sheetEl.focus({preventScroll:true}); startRhf(); },1],
+  insText:[()=>openIns('text'),1], insReh:[()=>openIns('reh'),1], insLyr:[()=>openIns('lyr'),1], insHarm:[()=>openIns('harm'),1], insFigs:[()=>openIns('figs'),1], insHdr:[()=>startHdr(),1], insRhf:[()=>{ sheetEl.focus({preventScroll:true}); startRhf(); },1],
   meta:[()=>openIns('title'),1]
 });
 
