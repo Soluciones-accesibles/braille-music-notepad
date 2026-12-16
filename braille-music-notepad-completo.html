@@ -3414,7 +3414,11 @@ function update(){
 
 function renderInk(){
   abcData=buildAbc(P,title,metaX());
-  if(!P.measures.length){ inkEl.innerHTML='<p class="ink-msg">La partitura en tinta aparece aquí en cuanto escribas la primera nota o silencio.</p>'; visual=null; return; }
+  // Sin notas todavía: pentagrama vacío con la clave, la armadura y el compás vigentes (un compás invisible)
+  const empty=!P.measures.length;
+  if(empty){ const tm=P.header&&P.header.time, n=Number(tm&&tm[0]), d=Number(tm&&tm[1]);
+    const len=(n>0&&d>0)?Math.round(n*64/d):64;
+    abcData={abc:abcData.abc.replace(/\s*$/,'\n').replace(/^X:1\n/,'X:1\n%%stretchlast 1\n')+`x${len} |\n`, map:[]}; }
   if(!window.ABCJS){ inkEl.innerHTML='<p class="ink-msg">Cargando el motor de partitura…</p>'; return; }
   const w=inkEl.clientWidth||700; const scale = w<520?0.78:1;
   try{
