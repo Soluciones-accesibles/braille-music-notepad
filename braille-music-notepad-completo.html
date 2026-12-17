@@ -476,6 +476,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
           <label class="fld">Armadura <select id="fKey"><option value="">Sin indicar</option><option value="0">Sin alteraciones (Do M / la m)</option><optgroup label="Sostenidos"><option value="1">1 ♯ (Sol M / mi m)</option><option value="2">2 ♯ (Re M / si m)</option><option value="3">3 ♯ (La M / fa♯ m)</option><option value="4">4 ♯ (Mi M / do♯ m)</option><option value="5">5 ♯ (Si M / sol♯ m)</option><option value="6">6 ♯ (Fa♯ M / re♯ m)</option><option value="7">7 ♯ (Do♯ M / la♯ m)</option></optgroup><optgroup label="Bemoles"><option value="-1">1 ♭ (Fa M / re m)</option><option value="-2">2 ♭ (Si♭ M / sol m)</option><option value="-3">3 ♭ (Mi♭ M / do m)</option><option value="-4">4 ♭ (La♭ M / fa m)</option><option value="-5">5 ♭ (Re♭ M / si♭ m)</option><option value="-6">6 ♭ (Sol♭ M / mi♭ m)</option><option value="-7">7 ♭ (Do♭ M / la♭ m)</option></optgroup></select></label>
           <span class="fld"><label for="fTimeN">Compás</label> <input id="fTimeN" type="number" min="1" max="32" placeholder="4" inputmode="numeric" aria-label="Compás: cifra superior (número de tiempos)"><span class="eq" aria-hidden="true">/</span><select id="fTimeD" aria-label="Compás: cifra inferior (figura del tiempo)"><option value="">4</option><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="16">16</option><option value="32">32</option></select></span>
           <span class="fld"><label for="fFig">Tempo</label> <select id="fFig" aria-label="Tempo: figura"><option value="16">Negra</option><option value="32">Blanca</option><option value="8">Corchea</option><option value="24">Negra con puntillo</option><option value="48">Blanca con puntillo</option></select><span class="eq" aria-hidden="true">=</span><input id="tempo" type="number" min="20" max="400" placeholder="85" inputmode="numeric" aria-label="Tempo: pulsos por minuto (sin indicar, 85)"></span>
+          <button class="btn" type="button" id="setupOk" title="Aplica la armadura, el compás y el tempo y vuelve a la hoja (también con Enter en cualquiera de los campos)">Aceptar</button>
           <span class="fld"><label for="fNorm">Norma</label> <select id="fNorm" aria-label="Norma de transcripción"><option value="bana">BANA (Music Braille Code 2015)</option><option value="once">Manual Internacional de Musicografía Braille</option></select></span>
           <span class="fld"><label for="fFormat">Forma</label> <select id="fFormat" aria-label="Forma de organización de la transcripción"><option value="bob">Compás sobre compás</option><option value="sbs">Sección por sección</option><option value="bbb">Compás por compás</option><option value="asis">Como está en la hoja</option></select><select id="fSec" aria-label="Compases por sección"><option value="2">2 compases</option><option value="4">4 compases</option><option value="8">8 compases</option></select><button class="btn" type="button" id="reflowBtn" title="Reescribe la hoja con la forma elegida (Ctrl+Z la deshace)">Reorganizar la hoja</button></span>
           <p class="setup-note" id="setupNote"></p>
@@ -604,7 +605,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       <p>Braille Music Notepad (Anotador Musical Braille) escribe música en braille (Music Braille Code 2015) con el teclado de seis puntos de una máquina Perkins. Arriba está la hoja braille y debajo la misma partitura en tinta, que se actualiza mientras escribes.</p>
       <h4>Escribir</h4>
       <ul>
-        <li>Antes de escribir, elige la armadura, el compás y el tempo en sus campos, sobre la hoja (ver «Armadura, compás y tempo», más abajo).</li>
+        <li>Antes de escribir, elige la armadura, el compás y el tempo en sus campos, sobre la hoja (ver «Armadura, compás y tempo», más abajo). Al terminar, pulsa el botón <b>Aceptar</b> o <kbd>Enter</kbd> en cualquiera de los campos: la app dice lo elegido y vuelve a la hoja. En el compás basta con escribir la cifra superior si la inferior es 4.</li>
         <li>Las teclas <kbd>F</kbd> <kbd>D</kbd> <kbd>S</kbd> son los puntos 1, 2 y 3; <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> son los puntos 4, 5 y 6. Mantén pulsadas a la vez las teclas de la celda y suéltalas: la celda se escribe al soltar.</li>
         <li><kbd>Espacio</kbd> separa compases. <kbd>Enter</kbd> cambia de línea; en partituras por partes pasa a la línea de la parte siguiente y escribe su signo. <kbd>Mayús</kbd> + <kbd>Enter</kbd> crea una línea nueva sin signo.</li>
         <li><kbd>Retroceso</kbd> borra la celda anterior y <kbd>Supr</kbd> la siguiente. Las flechas mueven el cursor; al moverte se oye y se lee cada signo.</li>
@@ -3143,7 +3144,7 @@ function syncSetupUI(){
 }
 function readSetup(){
   const k=$('#fKey').value; setup.key = k==='' ? null : Number(k);
-  const n=parseInt($('#fTimeN').value,10), d=$('#fTimeD').value;
+  const n=parseInt($('#fTimeN').value,10), d=$('#fTimeD').value || (n>0 ? '4' : '');   // la cifra inferior sin elegir muestra 4: vale 4
   setup.time = (n>0 && n<=32 && d) ? [n,Number(d)] : null;
   setup.timePartial = !setup.time && (!!$('#fTimeN').value || !!d);
   setup.fig = Number($('#fFig').value)||16;
@@ -4505,8 +4506,22 @@ try{ if(localStorage.getItem(STORE+'-meta-open')==='0') $('#metaBox').open=false
 $('#metaBox').addEventListener('toggle',()=>{ try{ localStorage.setItem(STORE+'-meta-open',$('#metaBox').open?'1':'0'); }catch(e){} });
 ['#fKey','#fTimeD','#fFig'].forEach(id=>$(id).addEventListener('change',()=>{ snapshot(); readSetup(); updateSetupNote(); update(); }));
 ['#fTimeN','#tempo'].forEach(id=>$(id).addEventListener('input',()=>{ readSetup(); updateSetupNote(); update(); }));
-['#fKey','#fTimeN','#fTimeD','#fFig'].forEach(id=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key==='Escape'){ e.preventDefault(); sheetEl.focus({preventScroll:true}); announce('Hoja de trabajo'); } }));
-$('#tempo').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key==='Escape'){ e.preventDefault(); save(); sheetEl.focus({preventScroll:true}); announce('Tempo '+(METRO_FIG[setup.fig]||METRO_FIG[16]).n+' igual a '+(setup.bpm||DEF_BPM)); } });
+// Aceptar (o Enter en un campo): aplica lo elegido, lo resume en voz y vuelve a la hoja
+function setupSummary(){
+  const opt=$('#fKey').selectedOptions[0], parts=[];
+  const kn=k=>{ if(k===0) return 'sin alteraciones (do mayor o la menor)'; const n=Math.abs(k), acc=k>0?(n>1?'sostenidos':'sostenido'):(n>1?'bemoles':'bemol');
+    const t=(opt?opt.textContent:'').match(/\((.*)\)/); const tonos=t?t[1].replace(/ M\b/,' mayor').replace(/ m$/,' menor').replace(' / ',' o ').replace(/♯/g,' sostenido').replace(/♭/g,' bemol'):'';
+    return `${n} ${acc}`+(tonos?` (${tonos})`:''); };
+  parts.push('Armadura: '+(setup.key==null ? 'sin indicar' : kn(setup.key)));
+  parts.push(setup.time ? `Compás ${setup.time[0]} por ${setup.time[1]}` : (setup.timePartial ? 'Compás incompleto: falta una de las dos cifras' : 'Compás sin indicar (4 por 4)'));
+  const F=METRO_FIG[setup.fig]||METRO_FIG[16]; parts.push(`Tempo: ${F.n} igual a ${setup.bpm||DEF_BPM}`);
+  return parts.join('. ');
+}
+function setupAccept(){ readSetup(); updateSetupNote(); update(); save(); sheetEl.focus({preventScroll:true}); announce(setupSummary()+'. Hoja de trabajo'); }
+$('#setupOk').addEventListener('click',setupAccept);
+['#fKey','#fTimeN','#fTimeD','#fFig','#tempo'].forEach(id=>$(id).addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ e.preventDefault(); setupAccept(); }
+  else if(e.key==='Escape'){ e.preventDefault(); sheetEl.focus({preventScroll:true}); announce('Hoja de trabajo'); } }));
 
 // ---------- Reproducción ----------
 let actx=null, playing=null, playingEv=null;
