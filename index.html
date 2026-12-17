@@ -4517,7 +4517,7 @@ function setupSummary(){
   const F=METRO_FIG[setup.fig]||METRO_FIG[16]; parts.push(`Tempo: ${F.n} igual a ${setup.bpm||DEF_BPM}`);
   return parts.join('. ');
 }
-function setupAccept(){ readSetup(); updateSetupNote(); update(); save(); sheetEl.focus({preventScroll:true}); announce(setupSummary()+'. Hoja de trabajo'); }
+function setupAccept(){ readSetup(); updateSetupNote(); update(); save(); sheetEl.focus({preventScroll:true}); toast(setupSummary()); }   // se ve (aviso en pantalla) y se oye
 $('#setupOk').addEventListener('click',setupAccept);
 ['#fKey','#fTimeN','#fTimeD','#fFig','#tempo'].forEach(id=>$(id).addEventListener('keydown',e=>{
   if(e.key==='Enter'){ e.preventDefault(); setupAccept(); }
