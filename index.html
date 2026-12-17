@@ -111,6 +111,7 @@ select.btn{display:inline-block;width:auto;max-width:230px;background:var(--pape
 .tok.playing{background:var(--accent);} .tok.playing .cap,.tok.playing .cap b{color:var(--paper)} .tok.playing .dots i.on{background:var(--paper)}
 .cell{width:var(--cell-w);height:44px;display:flex;align-items:center;justify-content:center;position:relative}
 .cell.space{width:22px}
+.cell.sel{background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--accent)}
 .cell.caret::before,.eol.caret::before{content:"";position:absolute;left:-1px;top:4px;bottom:4px;width:2px;background:var(--accent);animation:blink 1.1s steps(1) infinite}
 #sheet:not(:focus) .cell.caret::before,#sheet:not(:focus) .eol.caret::before{animation:none;opacity:.45}
 @keyframes blink{50%{opacity:0}}
@@ -628,6 +629,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li><b>Prolongación</b> (sección 10): <kbd>4</kbd> · <kbd>1-4</kbd> después de la nota liga esa nota, o el intervalo que tiene delante, con la misma altura en la nota siguiente. En acordes, <kbd>4-6</kbd> · <kbd>1-4</kbd> liga dos o más notas a la vez. La nota ligada conserva su alteración aunque pase la barra de compás.</li>
         <li><b>Expresión corta</b> (13.2): <kbd>1-4</kbd> después de cada nota de la frase menos la última, hasta cuatro notas.</li>
         <li><b>Expresión larga</b> (13.3): con más de cuatro notas, <kbd>1-4</kbd> <kbd>1-4</kbd> después de la primera y <kbd>1-4</kbd> después de la penúltima; o los corchetes <kbd>5-6</kbd> · <kbd>1-2</kbd> antes de la primera y <kbd>4-5</kbd> · <kbd>2-3</kbd> después de la última. Si dentro de los corchetes hay ligaduras cortas, los corchetes indican el fraseo (13.3.3).</li>
+        <li><b>Ligar varias notas de una vez:</b> selecciona las notas en la hoja (<kbd>Mayús</kbd> + flechas, <kbd>Mayús</kbd> + <kbd>Inicio</kbd> o <kbd>Fin</kbd>; con el ratón, arrastrando o con <kbd>Mayús</kbd> + clic) y elige en el cuadro de signos la ligadura de expresión, la ligadura doble o sencilla de la pestaña Regla de los 4, o un corchete. La app pone las ligaduras donde corresponden: hasta cuatro notas, la sencilla después de cada nota menos la última; con más de cuatro, la doble después de la primera y la sencilla después de la penúltima; con los corchetes, uno antes de la primera nota y el otro después de la última. Lo mismo con el staccato, el acento, el tenuto y el staccatissimo: con cuatro notas o más, doble en la primera y sencillo en la última. <kbd>Escape</kbd> quita la selección y <kbd>Suprimir</kbd> la borra.</li>
         <li>Los demás signos de la tabla 13 (ligaduras convergentes, ligaduras que no vienen de una nota o no llegan a ninguna, media frase, ligaduras entre partes y entre pentagramas) están en el cuadro de signos, pestaña Notas, grupo «Ligaduras especiales».</li>
       </ul>
       <h4>Alteraciones</h4>
@@ -3270,7 +3272,60 @@ function save(){ try{ localStorage.setItem(STORE,JSON.stringify({v:2,cells,caret
 function snapshot(){ history.push({cells:cells.slice(),caret,setup:{...setup}}); if(history.length>300) history.shift(); }
 function undo(){ const h=history.pop(); if(!h) return; cells=h.cells; caret=h.caret; if(h.setup){ setup={...h.setup}; syncSetupUI(); } update(); announce('Deshecho'); }
 
-function insert(arr){ snapshot(); navOn=false; cells.splice(caret,0,...arr); caret+=arr.length; update(); announceAt(caret-1);
+// ---------- Selección en la hoja: Mayús + flechas / Inicio / Fin, Ctrl + Mayús + Inicio / Fin, o con el ratón ----------
+// Con notas seleccionadas, las ligaduras y las articulaciones del cuadro de signos se ponen donde corresponden.
+let selAnchor=null;
+function selRange(){ if(selAnchor==null || selAnchor===caret) return null; return [Math.min(selAnchor,caret), Math.max(selAnchor,caret)]; }
+function selNotes(r){ r=r||selRange(); if(!r || !P) return []; return P.tokens.filter(t=>t.kind==='note' && t.ev && t.end>r[0] && t.start<r[1]); }
+function selSay(){ const r=selRange(); if(!r) return 'Sin selección'; const n=selNotes(r).length, c=r[1]-r[0];
+  return n ? `${n} ${n===1?'nota seleccionada':'notas seleccionadas'}` : `${c} ${c===1?'celda seleccionada':'celdas seleccionadas'}, sin notas`; }
+function extendSel(to, said){
+  if(selAnchor==null) selAnchor=caret;
+  caret=Math.max(0,Math.min(cells.length,to)); navOn=true; if(selAnchor===caret) selAnchor=null;
+  renderBraille(); updateStatus(); highlightInk();
+  const nm = said!=null && said>=0 && said<cells.length && cells[said]!==NL ? cellName(said)+'. ' : '';
+  announce(nm+selSay());
+}
+function delSel(){ const r=selRange(); if(!r) return false; snapshot(); cells.splice(r[0],r[1]-r[0]); caret=r[0]; selAnchor=null; navOn=false; update(); announce(`Selección borrada (${r[1]-r[0]} ${r[1]-r[0]===1?'celda':'celdas'})`); return true; }
+// Posición para un signo que va antes de la nota: después del signo de grupo irregular y del corchete de apertura que ya tenga
+function artPos(t){ let p=t.start;
+  for(let g=0; g<8 && p<t.end; g++){
+    if(cells[p]===B(56) && cells[p+1]===B(12)){ p+=2; continue; }
+    if(cells[p]===B(23)){ p++; continue; }
+    if(cells[p]===B(456) && cells[p+1]!==B(236)){ let j=p+1; while(j<t.end && LOWER[cells[j]]!==undefined && cells[j]!==B(3)) j++; if(j>p+1 && cells[j]===B(3)){ p=j+1; continue; } }
+    break; }
+  return p; }
+// Aplica a las notas seleccionadas el signo elegido en el cuadro de signos. Devuelve false si el signo no se aplica a una selección.
+function applyToSel(arr){
+  const r=selRange(); if(!r) return false;
+  const k=arr.join(','), S=B(14), ST=B(236);
+  const isSlur = k===String(S) || k===[S,S].join(',');
+  const isBrk = k===[B(56),B(12)].join(',') || k===[B(45),B(23)].join(',');
+  let art=null;
+  if(k===String(ST) || k===[ST,ST].join(',')) art=[ST];
+  else if(arr.length>=2 && ART2[arr[0]] && arr[1]===ST && (arr.length===2 || (arr.length===4 && arr[2]===arr[0] && arr[3]===ST))) art=[arr[0],ST];
+  if(!isSlur && !isBrk && !art) return false;
+  const notes=selNotes(r), n=notes.length;
+  if(n < (art?1:2)){ announce(n ? 'Para ligar, selecciona al menos dos notas' : 'La selección no tiene notas'); return true; }
+  const after=t=>t.ev.cellEnd ?? t.end, ops=[]; let msg;
+  if(isSlur){
+    if(n<=4){ for(let j=0;j<n-1;j++) ops.push([after(notes[j]),[S]]); msg=`Ligadura de expresión de ${n} notas: ligadura sencilla después de cada nota menos la última`; }
+    else { ops.push([after(notes[0]),[S,S]]); ops.push([after(notes[n-2]),[S]]); msg=`Ligadura de expresión de ${n} notas, regla de los 4: ligadura doble después de la primera nota y sencilla después de la penúltima`; }
+  } else if(isBrk){
+    ops.push([notes[0].start,[B(56),B(12)]]); ops.push([after(notes[n-1]),[B(45),B(23)]]);
+    msg=`Ligadura larga con corchetes sobre ${n} notas: abre antes de la primera y cierra después de la última`;
+  } else {
+    const nm=ART_INFO[art.length===1?'staccato':ART2[art[0]]].n;
+    if(n>=4){ ops.push([artPos(notes[0]),[...art,...art]]); ops.push([artPos(notes[n-1]),art]); msg=`${nm} en ${n} notas, regla de los 4: doble en la primera nota y sencillo en la última`; }
+    else { notes.forEach(t=>ops.push([artPos(t),art])); msg=`${nm} en ${n} ${n===1?'nota':'notas'}`; }
+  }
+  snapshot();
+  const last=Math.max(r[1], ...ops.map(o=>o[0])); let added=0;
+  ops.sort((a,b)=>b[0]-a[0]); for(const [p,cs] of ops){ cells.splice(p,0,...cs); added+=cs.length; }
+  caret=Math.min(cells.length,last+added); selAnchor=null; navOn=false; update(); announce(msg);
+  return true;
+}
+function insert(arr){ selAnchor=null; snapshot(); navOn=false; cells.splice(caret,0,...arr); caret+=arr.length; update(); announceAt(caret-1);
   // Al completar una nota o un intervalo con el teclado, se oye
   const t=tokenAt(caret-1); if(arr.length===1 && t && t.end===caret && (t.kind==='note'||t.kind==='interval')) previewAt(); }
 
@@ -3374,7 +3429,7 @@ function renderBrailleView(){
     sheetEl.innerHTML=`<div class="bline"><span class="lnum">1</span><div class="lcells"><span class="eol caret" data-i="0"></span></div></div><p class="empty-sheet">Hoja vacía.</p>`;
     return;
   }
-  const active=tokenAt(curIdx());
+  const active=tokenAt(curIdx()), selR=selRange();
   let html='', line=1, lineHTML='';
   const flushLine=(eolIdx)=>{ html+=`<div class="bline"><span class="lnum">${line}</span><div class="lcells">${lineHTML}<span class="eol${caret===eolIdx?' caret':''}" data-i="${eolIdx}"></span></div></div>`; lineHTML=''; line++; };
   for(const t of P.tokens){
@@ -3382,7 +3437,7 @@ function renderBrailleView(){
     for(let i=t.start;i<t.end;i++){
       const c=cells[i];
       if(c===NL){ continue; }
-      inner+=`<span class="cell${c===SPACE?' space':''}${caret===i?' caret':''}" data-i="${i}">${c===SPACE?'':dotsHTML(c)}</span>`;
+      inner+=`<span class="cell${c===SPACE?' space':''}${caret===i?' caret':''}${selR&&i>=selR[0]&&i<selR[1]?' sel':''}" data-i="${i}">${c===SPACE?'':dotsHTML(c)}</span>`;
     }
     const cls=['tok'];
     if(t.kind==='space') cls.push('sp');
@@ -3523,6 +3578,17 @@ function updateLive(){
   for(let d=1;d<=6;d++){ const k=keyBtn(d); k.classList.toggle('on', !!(latch&(1<<(d-1)))); }
 }
 const sheetKeyDown=e=>{
+  if(e.shiftKey && !e.altKey && ((e.ctrlKey && (e.code==='Home'||e.code==='End')) || (!e.ctrlKey && !e.metaKey && ['ArrowLeft','ArrowRight','Home','End'].includes(e.code)))){
+    e.preventDefault();
+    if(e.ctrlKey) extendSel(e.code==='Home'?0:cells.length);
+    else if(e.code==='ArrowRight') extendSel(caret+1, caret);
+    else if(e.code==='ArrowLeft') extendSel(caret-1, caret-1);
+    else { let i=caret; if(e.code==='Home'){ while(i>0&&cells[i-1]!==NL) i--; } else { while(i<cells.length&&cells[i]!==NL) i++; } extendSel(i); }
+    return;
+  }
+  if(selAnchor!=null && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.code)){ selAnchor=null; renderBraille(); }
+  if(selAnchor!=null && e.code==='Escape'){ e.preventDefault(); e.stopPropagation(); selAnchor=null; renderBraille(); announce('Selección cancelada'); return; }
+  if(selAnchor!=null && (e.code==='Backspace'||e.code==='Delete') && !e.ctrlKey){ e.preventDefault(); delSel(); return; }
   if(e.ctrlKey||e.metaKey){
     if(e.key.toLowerCase()==='z'){ e.preventDefault(); undo(); }
     else if(e.code==='Home' && !e.shiftKey && !e.altKey){ e.preventDefault(); caret=0; jumpTo('Inicio de la partitura', 'next'); }
@@ -3638,8 +3704,9 @@ function syncBrl(force){
   const v=cells.map(brlChar).join('');
   brlSyncing=true;
   if(brlEl.value!==v) brlEl.value=v;
-  if(force || brlEl.selectionStart!==caret || brlEl.selectionEnd!==caret){ try{ brlEl.setSelectionRange(caret,caret); }catch(_){} }
-  brlLastSel=caret;
+  const sr=selRange(), sa=sr?sr[0]:caret, sb=sr?sr[1]:caret;
+  if(force || brlEl.selectionStart!==sa || brlEl.selectionEnd!==sb){ try{ brlEl.setSelectionRange(sa,sb,sr&&caret<selAnchor?'backward':'forward'); }catch(_){} }
+  brlLastSel=sa;
   brlSyncing=false;
 }
 function setBrl(on){
@@ -3689,22 +3756,28 @@ function brlSelMoved(){
   if(!brlOn || brlSyncing || document.activeElement!==brlEl) return;
   const p=brlEl.selectionStart;
   if(p===brlLastSel || p===caret) { brlLastSel=p; return; }
-  brlLastSel=p; caret=Math.max(0,Math.min(cells.length,p)); navOn=true;
+  brlLastSel=p; selAnchor=null; caret=Math.max(0,Math.min(cells.length,p)); navOn=true;
   renderBraille(); updateStatus(); highlightInk(); announceAt(caret,true); previewAt();
 }
 document.addEventListener('selectionchange',brlSelMoved);
 brlEl.addEventListener('selectionchange',brlSelMoved);
 brlEl.addEventListener('mouseup',()=>setTimeout(brlSelMoved,0));
 brlEl.hidden=false; sheetEl.tabIndex=brlActive()?-1:0; brlEl.tabIndex=brlActive()?0:-1;
+function cellPosAt(e){ const c=e.target.closest && e.target.closest('[data-i]'); if(!c || !sheetEl.contains(c)) return null;
+  const i=Number(c.dataset.i), r=c.getBoundingClientRect(); return c.classList.contains('eol') ? i : (e.clientX>r.left+r.width/2 ? i+1 : i); }
+let dragFrom=null;
 sheetEl.addEventListener('mousedown',e=>{
-  const c=e.target.closest('[data-i]'); if(!c) return;
-  const i=Number(c.dataset.i); const r=c.getBoundingClientRect();
-  caret = c.classList.contains('eol') ? i : (e.clientX>r.left+r.width/2 ? i+1 : i);
-  if(cells[caret-1]===NL && !c.classList.contains('eol') && e.clientX<=r.left+r.width/2) {}
-  renderBraille(); updateStatus(); highlightInk();
+  const p=cellPosAt(e); if(p==null) return;
+  if(e.shiftKey){ e.preventDefault(); if(selAnchor==null) selAnchor=caret; caret=p; if(selAnchor===caret) selAnchor=null; dragFrom=null; }
+  else { selAnchor=null; caret=p; dragFrom=p; }
   navOn=true; renderBraille(); updateStatus(); highlightInk();
-  setTimeout(()=>{ sheetEl.focus({preventScroll:true}); announceAt(caret,true); previewAt(); },0);
+  setTimeout(()=>{ sheetEl.focus({preventScroll:true}); if(selRange()) announce(selSay()); else { announceAt(caret,true); previewAt(); } },0);
 });
+sheetEl.addEventListener('mousemove',e=>{
+  if(dragFrom==null || !(e.buttons&1)) return; const p=cellPosAt(e); if(p==null || p===caret) return;
+  e.preventDefault(); selAnchor=dragFrom; caret=p; if(selAnchor===caret) selAnchor=null; renderBraille(); updateStatus();
+});
+document.addEventListener('mouseup',()=>{ if(dragFrom!=null && selRange()){ syncBrl(); announce(selSay()); } dragFrom=null; });
 // ---- Archivos braille: tabla española (ONCE, .bra), norteamericana (BRF) y braille Unicode ----
 const NA_TBL=(()=>{ const t={}; for(let q=0;q<64;q++) t[ASCII_BRL[q]]=q; return t; })();
 // Tabla de los archivos .bra de la ONCE (comprobada con el Nuevo Manual Internacional en braille, ONCE 1998)
@@ -4001,7 +4074,7 @@ const REF=[
     +group('Manos (después de la nota, BANA 34.6)',[[N(123),'Mano derecha (D)'],[N(1),'Mano izquierda (I)']])
     +group('Adornos de percusión (BANA 34.3)',[[N(26),'Flam (apoyatura breve)'],[N(26,26),'Varias apoyaturas breves (ruff o drag)'],[N(45,2),'Redoble (trémolo de tres barras)'],[N(45,123),'Trémolo de dos barras'],[N(46,236),'Acento']])
     +'<p class="note-p">En las partes de percusión, 1-2-3 y 1 después de la nota indican la mano derecha y la izquierda, como la digitación en otros instrumentos. Los flams, los redobles y los demás adornos de percusión se escriben con los signos de las apoyaturas y del trémolo. Los acentos y las dinámicas son los de siempre. Cuando una x o un rombo indica un instrumento o un modo de tocar, se usan los signos de alteración o notas distintas, con una nota del transcriptor (BANA 34.4).</p>'},
-  {id:'regla4',name:'Regla de los 4',render:()=>'<p class="note-p" style="margin-top:0">Cuando un signo se repetiría en <b>4 o más</b> notas seguidas, se escribe <b>doble en la primera</b> y <b>sencillo en la última</b>; las de en medio no lo llevan. Un silencio intermedio no corta la duplicación; un cambio de armadura o de compás sí. Duplicar nunca es obligatorio: la app sugiere hacerlo cuando conviene.</p>'
+  {id:'regla4',name:'Regla de los 4',render:()=>'<p class="note-p" style="margin-top:0">Cuando un signo se repetiría en <b>4 o más</b> notas seguidas, se escribe <b>doble en la primera</b> y <b>sencillo en la última</b>; las de en medio no lo llevan. Un silencio intermedio no corta la duplicación; un cambio de armadura o de compás sí. Duplicar nunca es obligatorio: la app sugiere hacerlo cuando conviene.</p><p class="note-p"><b>Con notas seleccionadas</b> en la hoja (<kbd>Mayús</kbd> + flechas o arrastrando con el ratón), al elegir una ligadura o una articulación la app la pone en todas las notas, siguiendo esta regla.</p>'
     +group('Articulaciones (antes de la nota)',[[N(236,236),'Staccato doble'],[N(46,236,46,236),'Acento doble'],[N(456,236,456,236),'Tenuto doble'],[N(6,236,6,236),'Staccatissimo doble']])
     +group('Ligadura larga (más de 4 notas)',[[N(14,14),'Ligadura doble (tras la 1.ª nota)'],[N(14),'Ligadura sencilla (tras la penúltima)']])
     +group('Grupos irregulares',[[N(23,23),'Tresillo doble'],[N(456,26,456,26,3),'Quintillo doble']])
@@ -4037,7 +4110,7 @@ const refItems=()=>[...$('#panel').querySelectorAll('.sign, .note-p')];
 function refSelect(id,focus){ curTab=id; renderRef(); if(focus) $('#tab-'+id).focus(); }
 function refEnter(){ const it=refItems(); if(it.length){ it[0].focus(); } }
 function refClose(){ view.ref=false; saveView(); applyView(); sheetEl.focus({preventScroll:true}); }
-function refInsert(b,close){ insert(b.dataset.cells.split(',').map(Number)); if(close) refClose(); else sheetEl.focus({preventScroll:true}); }
+function refInsert(b,close){ const arr=b.dataset.cells.split(',').map(Number); if(!applyToSel(arr)) insert(arr); if(close) refClose(); else sheetEl.focus({preventScroll:true}); }
 // Categorías: lista vertical. ↑ ↓ cambian de categoría y muestran su contenido; Enter, Espacio o → entran; Escape cierra el cuadro
 $('#tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(!b) return; refSelect(b.dataset.tab,true); });
 $('#tabs').addEventListener('keydown',e=>{
