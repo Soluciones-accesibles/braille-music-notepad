@@ -326,6 +326,8 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="ex5"><span class="chk"></span>Ritmo de rock (batería)</button></li>
             </ul>
           </li>
+          <li role="separator"></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="quit"><span class="chk"></span>Salir</button></li>
         </ul>
       </li>
       <li role="none"><button class="mb" role="menuitem" id="mbEdit" aria-haspopup="menu" aria-expanded="false" aria-controls="mnEdit" aria-keyshortcuts="Alt+E" tabindex="-1"><span><u>E</u>dición</span></button>
@@ -568,6 +570,16 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
     <div class="dlg-body"><p id="newD">¿Borrar toda la hoja y los datos de la obra? Si te arrepientes, Edición › Deshacer (<kbd>Ctrl</kbd> + <kbd>Z</kbd>) recupera la hoja.</p></div>
     <form method="dialog" class="dlg-actions"><button class="btn" value="no" id="newNo">Cancelar</button><button class="btn danger" value="yes">Sí, borrar</button></form>
   </dialog>
+  <dialog id="dlgExit" class="small" aria-labelledby="exitT" aria-describedby="exitD">
+    <div class="dlg-head"><h2 id="exitT">Salir</h2></div>
+    <div class="dlg-body"><p id="exitD">La hoja tiene cambios que no se han guardado como trabajo (.bmn). ¿Quieres guardarlos antes de salir?</p></div>
+    <form method="dialog" class="dlg-actions"><button class="btn" value="save" id="exitSave">Guardar y salir</button><button class="btn" value="quit">Salir sin guardar</button><button class="btn" value="no">Cancelar</button></form>
+  </dialog>
+  <dialog id="dlgQuit" class="small" aria-labelledby="quitT" aria-describedby="quitD">
+    <div class="dlg-head"><h2 id="quitT">Salir</h2></div>
+    <div class="dlg-body"><p id="quitD">El navegador no permite que la página se cierre sola. Para salir, cierra la pestaña con <kbd>Ctrl</kbd> + <kbd>W</kbd> o la ventana con <kbd>Alt</kbd> + <kbd>F4</kbd>. La hoja queda guardada en este navegador: la próxima vez la encontrarás en Archivo › Recuperar la hoja anterior.</p></div>
+    <form method="dialog" class="dlg-actions"><button class="btn" value="ok" id="quitOk">Aceptar</button></form>
+  </dialog>
 
   <dialog id="dlgDoc" class="wide" aria-labelledby="docT" aria-describedby="docD">
     <div class="dlg-head"><h2 id="docT">Transcripción braille completa</h2><form method="dialog"><button class="btn" value="close">Cerrar</button></form></div>
@@ -708,6 +720,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>Archivo › Exportar a LilyPond guarda un archivo .ly (dentro de un .zip). Es texto con las instrucciones de LilyPond: notas en español, octavas relativas y un compás por línea con su número. Con LilyPond instalado, la orden <b>lilypond nombre.ly</b> crea el PDF y un archivo MIDI. Funciona desde la versión 2.20. Edición › Copiar como LilyPond copia el mismo código.</li>
         <li>Archivo › Exportar a texto braille Unicode guarda un archivo .txt con la transcripción completa en braille Unicode, con la forma y el tamaño de papel elegidos (las páginas se separan con una línea vacía). Se abre con el Bloc de notas o Word y se lee en la línea braille, y sirve para pegar la música en un correo o un documento.</li>
         <li>La hoja se guarda sola en este navegador.</li>
+        <li>Archivo › Salir cierra el programa. Si la hoja tiene cambios que no se guardaron como trabajo (.bmn), antes pregunta si quieres guardarlos. Si el navegador no deja que la página se cierre sola, la app indica cómo salir: <kbd>Ctrl</kbd> + <kbd>W</kbd> cierra la pestaña y <kbd>Alt</kbd> + <kbd>F4</kbd> la ventana.</li>
       </ul>
       <h4>Línea braille</h4>
       <ul>
@@ -5534,15 +5547,16 @@ function bmnText(){
 // Guardar (Ctrl+S): la primera vez pide nombre y carpeta; después guarda en el mismo archivo.
 // Guardar como (Ctrl+Mayús+S): siempre pide nombre y carpeta.
 async function saveBmn(asNew){
-  if(!cells.length){ toast('La hoja está vacía'); return; }
+  if(!cells.length){ toast('La hoja está vacía'); return false; }
   const blob=new Blob([bmnText()],{type:'application/json'});
   if(!asNew && bmnFile && bmnFile.handle){
-    try{ const w=await bmnFile.handle.createWritable(); await w.write(blob); await w.close(); toast(`Se guardó ${bmnFile.name}`); return; }
+    try{ const w=await bmnFile.handle.createWritable(); await w.write(blob); await w.close(); savedSig=sheetSig(); toast(`Se guardó ${bmnFile.name}`); return true; }
     catch(err){ /* sin permiso o archivo movido: se pide de nuevo dónde guardar */ }
   }
   const sugg = bmnFile ? bmnFile.name.replace(/\.bmn$/i,'')+'.bmn' : safeName()+'.bmn';
   const r=await saveBlobAs(sugg, blob);
-  if(r){ bmnFile={name:r.name, handle:r.handle||null}; toast(savedMsg(r)); }
+  if(r){ bmnFile={name:r.name, handle:r.handle||null}; savedSig=sheetSig(); toast(savedMsg(r)); return true; }
+  return false;
 }
 function openBmnText(txt, fname){
   let d; try{ d=JSON.parse(txt); }catch(e){ toast('El archivo no es un trabajo de Braille Music Notepad'); return; }
@@ -5550,7 +5564,7 @@ function openBmnText(txt, fname){
   snapshot();
   cells=d.cells.filter(c=>Number.isInteger(c) && c>=-1 && c<64); title=d.title||''; meta=d.meta||{}; setup={...blankSetup(), ...(d.setup||{})};
   if(d.norm==='bana'||d.norm==='once'){ norm=d.norm; try{ syncLayoutUI(); }catch(e){} }
-  caret=cells.length; syncMetaUI(); syncSetupUI(); update(); save();
+  caret=cells.length; syncMetaUI(); syncSetupUI(); update(); save(); savedSig=sheetSig();
   announce(`Se abrió ${fname}${title?': '+title:''}`);
   setTimeout(()=>{ sheetEl.focus({preventScroll:true}); },50);
 }
@@ -5561,10 +5575,31 @@ $('#openAny').addEventListener('change',async e=>{
   const target = ['musicxml','xml','mxl'].includes(ext) ? $('#importFile') : $('#importBrl');
   const dt=new DataTransfer(); dt.items.add(f); target.files=dt.files; target.dispatchEvent(new Event('change',{bubbles:true}));
 });
+// ---------- Salir (Archivo › Salir) ----------
+// Si la hoja cambió desde que se abrió o guardó el trabajo (.bmn), pregunta si se guarda antes de salir.
+let savedSig='';
+function sheetSig(){ return JSON.stringify([cells,title,meta,setup.key,setup.time,setup.fig,setup.bpm]); }
+{ const le=loadExample; loadExample=function(k){ le(k); savedSig=sheetSig(); }; }   // un ejemplo sin tocar no pide guardar
+function quitNow(){
+  save();
+  try{ window.close(); }catch(e){}
+  // Si el navegador no deja cerrar la página (pestaña abierta por el usuario), se explica cómo salir
+  setTimeout(()=>{ if(!window.closed){ openDialog($('#dlgQuit')); $('#quitOk').focus(); } },400);
+}
+function exitApp(){
+  if(cells.length && sheetSig()!==savedSig){ openDialog($('#dlgExit')); $('#exitSave').focus(); }
+  else quitNow();
+}
+$('#dlgExit').addEventListener('close',async()=>{
+  const v=$('#dlgExit').returnValue;
+  if(v==='quit') quitNow();
+  else if(v==='save'){ if(await saveBmn(false)) quitNow(); }
+});
+Object.assign(COMMANDS,{ quit:[exitApp,1] });
 Object.assign(COMMANDS,{ openAny:[()=>$('#openAny').click(),0], saveBmn:[()=>saveBmn(false),0], saveBmnAs:[()=>saveBmn(true),0] });
 
 // ---------- Arranque ----------
-load();
+load(); savedSig=sheetSig();
 try{ const t=localStorage.getItem(STORE+'-tab'); if(t && REF.some(r=>r.id===t)) curTab=t; }catch(e){}
 syncMetaUI(); syncSetupUI(); syncLayoutUI();
 renderRef(); update(); updateLive(); applyView(); syncPlayMenu(); setSound(sound);
