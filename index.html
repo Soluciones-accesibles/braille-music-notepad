@@ -303,12 +303,10 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl8"><span class="chk"></span>Batería</button></li>
             </ul>
           </li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="openAny" aria-keyshortcuts="Control+O"><span class="chk"></span>Abrir…<span class="sc">Ctrl+O</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="recover"><span class="chk"></span>Recuperar la hoja anterior</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="openBrl" aria-keyshortcuts="Control+Shift+O"><span class="chk"></span>Abrir partitura braille (.bra, .brf)…<span class="sc">Ctrl+Mayús+O</span></button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="openAny" aria-keyshortcuts="Control+O"><span class="chk"></span>Abrir… (.bmn, .bra, .brf, MusicXML)<span class="sc">Ctrl+O</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBmn" aria-keyshortcuts="Control+S"><span class="chk"></span>Guardar trabajo (.bmn)<span class="sc">Ctrl+S</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBmnAs" aria-keyshortcuts="Control+Shift+S"><span class="chk"></span>Guardar trabajo como…<span class="sc">Ctrl+Mayús+S</span></button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="open"><span class="chk"></span>Importar MusicXML…</button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="export" aria-keyshortcuts="Control+G"><span class="chk"></span>Exportar MusicXML…<span class="sc">Ctrl+G</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBrf"><span class="chk"></span>Guardar para imprimir en braille (.brf)…</button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBra"><span class="chk"></span>Guardar en braille español (.bra)…</button></li>
@@ -715,10 +713,11 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       </ul>
       <h4>Archivos</h4>
       <ul>
-        <li>Archivo › Abrir partitura braille (<kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>O</kbd>) abre archivos .bra de la ONCE (tabla española), .brf (tabla norteamericana) o texto en braille Unicode. La app separa el título, el autor y la indicación de carácter, pasa la armadura y el compás a sus campos y quita los números de página. Puedes abrir la partitura <b>tal como está</b>, con el braille original celda por celda (los .bra se leen con el Manual Internacional), o <b>transcrita al BANA</b>, reescrita con la norma BANA y la forma elegida. También puedes pegar en la hoja texto de un .bra o de un .brf.</li>
+        <li>Archivo › Abrir (<kbd>Ctrl</kbd> + <kbd>O</kbd>) sirve para todos los archivos: los trabajos guardados (.bmn), las partituras braille y MusicXML. La app reconoce el tipo por la extensión.</li>
+        <li>Partituras braille: se abren archivos .bra de la ONCE (tabla española), .brf (tabla norteamericana) o texto en braille Unicode. La app separa el título, el autor y la indicación de carácter, pasa la armadura y el compás a sus campos y quita los números de página. Puedes abrir la partitura <b>tal como está</b>, con el braille original celda por celda (los .bra se leen con el Manual Internacional), o <b>transcrita al BANA</b>, reescrita con la norma BANA y la forma elegida. También puedes pegar en la hoja texto de un .bra o de un .brf.</li>
         <li>Si el archivo es un volumen con varias obras o movimientos (por ejemplo, un tomo de sonatas), el cuadro muestra la lista de movimientos para elegir cuál abrir. Las indicaciones de tempo que siguen la numeración de compases (un Grave que vuelve dentro del mismo movimiento) no se separan. Las notas al pie, las notas críticas, los apéndices y el índice del volumen no se leen como música; las notas al pie pasan a «Otros datos».</li>
         <li>La app lee los signos habituales de las ediciones de la ONCE: números de compás entre signos 2-3-5-6 (=#16=), prefijo de música 6-3 alrededor de las expresiones y de los signos del editor, trinos, semitrinos, grupetos, apoyaturas, arpegios, segno braille (3-4-6 + letra; 5 · 3-4-6 + letra + número de compases para repetir el pasaje), signos de mano dentro del compás (cruce de manos) y hasta cuatro voces por compás. Si un número de compás escrito no coincide con la cuenta, la app avisa una vez y sigue la numeración del transcriptor.</li>
-        <li>Archivo › Importar MusicXML abre archivos .musicxml, .xml o .mxl y los transcribe a braille. Revisa la transcripción antes de usarla en clase.</li>
+        <li>MusicXML: los archivos .musicxml, .xml o .mxl se transcriben a braille al abrirlos. Revisa la transcripción antes de usarla en clase.</li>
         <li>Archivo › Exportar MusicXML guarda la partitura para abrirla en MuseScore o Sao Mai Braille.</li>
         <li>Archivo › Exportar a LilyPond guarda un archivo .ly (dentro de un .zip). Es texto con las instrucciones de LilyPond: notas en español, octavas relativas y un compás por línea con su número. Con LilyPond instalado, la orden <b>lilypond nombre.ly</b> crea el PDF y un archivo MIDI. Funciona desde la versión 2.20. Edición › Copiar como LilyPond copia el mismo código.</li>
         <li>Archivo › Exportar a texto braille Unicode guarda un archivo .txt con la transcripción completa en braille Unicode, con la forma y el tamaño de papel elegidos (las páginas se separan con una línea vacía). Se abre con el Bloc de notas o Word y se lee en la línea braille, y sirve para pegar la música en un correo o un documento.</li>
@@ -760,12 +759,11 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <tr><td>F10 o Alt</td><td>Ir a la barra de menús</td></tr>
         <tr><td>Alt + A / E / V / L / H / Y</td><td>Abrir Archivo, Edición, Ver, Lectura, Herramientas o Ayuda</td></tr>
         <tr><td>Ctrl + Mayús + L</td><td>Cambiar el modo de lectura (nombre, puntos, nombre y puntos, solo sonido)</td></tr>
-        <tr><td>Ctrl + Mayús + O</td><td>Abrir partitura braille (.bra, .brf)</td></tr>
         <tr><td>Ctrl + G</td><td>Exportar MusicXML</td></tr>
         <tr><td>Ctrl + Mayús + G</td><td>Exportar a LilyPond</td></tr>
         <tr><td>Ctrl + Z</td><td>Deshacer</td></tr>
         <tr><td>Ctrl + Mayús + H</td><td>Ir a la hoja de trabajo</td></tr>
-        <tr><td>Ctrl + O</td><td>Abrir un trabajo (.bmn), una partitura braille (.bra, .brf) o un MusicXML</td></tr>
+        <tr><td>Ctrl + O</td><td>Abrir un archivo: trabajo (.bmn), partitura braille (.bra, .brf) o MusicXML</td></tr>
         <tr><td>Ctrl + S</td><td>Guardar el trabajo en el formato propio (.bmn). La primera vez pide el nombre y la carpeta; después guarda en el mismo archivo</td></tr>
         <tr><td>Ctrl + Mayús + S</td><td>Guardar el trabajo como: con otro nombre o en otra carpeta</td></tr>
         <tr><td>Ctrl + Mayús + D</td><td>Insertar o cambiar el título (Formato › Insertar)</td></tr>
@@ -3932,6 +3930,8 @@ function readBrailleScore(text,tb){
   info.cells=out;
   // Título, autor y carácter
   const T=info.texts.filter(Boolean); info.meta={};
+  // un título partido en dos renglones dentro de un paréntesis («…(Álbum de la» / «juventud)») se une
+  for(let k=0;k+1<T.length;) if(T[k].split('(').length>T[k].split(')').length && T[k+1].includes(')')) T.splice(k,2,T[k]+' '+T[k+1]); else k++;
   info.title=T.shift()||'';
   if(T.length && TEMPO_WORDS.test(T[T.length-1])) info.meta.tempo=T.pop().replace(/\.$/,'');
   if(T.length){ const c=T.shift(); if(c.split(' ').length<=6 && !/^(para|for|op\.|en |de |del |sobre )/i.test(c)) info.meta.composer=c; else info.meta.subtitle=c; }
@@ -5019,7 +5019,7 @@ const COMMANDS={
     if(!s || !Array.isArray(s.cells) || !s.cells.length){ announce('No hay una hoja anterior guardada'); return; }
     snapshot(); cells=(s.v||1)<2 ? migrateCells(s.cells) : s.cells; title=s.title||''; meta=s.meta||{}; setup={...blankSetup(), ...(s.setup||{})};
     caret=Math.min(s.caret??cells.length,cells.length); syncMetaUI(); syncSetupUI(); update(); announce('Hoja anterior recuperada'+(title?': '+title:'')); },0],
-  open:[()=>$('#importFile').click(),0], openBrl:[()=>$('#importBrl').click(),0], export:[exportXml,0], saveBrf:[saveBrf,0], exportLy:[exportLy,0], copyLy:[copyLy,0],
+  export:[exportXml,0], saveBrf:[saveBrf,0], exportLy:[exportLy,0], copyLy:[copyLy,0],
   ex0:[()=>loadExample(0),1], ex1:[()=>loadExample(1),1], ex2:[()=>loadExample(2),1], ex3:[()=>loadExample(3),1], ex4:[()=>loadExample(4),1], tpl0:[()=>loadTemplate(0),1], tpl1:[()=>loadTemplate(1),1], tpl2:[()=>loadTemplate(2),1], tpl3:[()=>loadTemplate(3),1], tpl4:[()=>loadTemplate(4),1], tpl5:[()=>loadTemplate(5),1], tpl6:[()=>loadTemplate(6),1], tpl7:[()=>loadTemplate(7),1], tpl8:[()=>loadTemplate(8),1], ex5:[()=>loadExample(5),1],
   undo:[()=>{ undo(); announce('Deshacer'); },0],
   copyBr:[copyBraille,0], copyBrf:[copyBrf,0], docView:[openDoc,1], copyAbc:[copyAbc,0], copyXml:[copyXml,0],
@@ -5098,7 +5098,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='F1' && !e.ctrlKey && !e.altKey){ e.preventDefault(); e.stopPropagation(); rememberFocus(); openHelp('hUse'); return; }
   if(e.key==='F9' && !e.ctrlKey && !e.altKey && !e.metaKey){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) toggleRefKey(); return; }
   if(e.key==='F7' && !e.ctrlKey && !e.altKey){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) gotoWarn(e.shiftKey?-1:1); return; }
-  if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyO'){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) $('#importBrl').click(); return; }
+  if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyO'){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) $('#openAny').click(); return; }  // atajo anterior: abre el mismo cuadro
   if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyS'){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) saveBmn(true); return; }
   if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyG'){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) exportLy(); return; }
   if((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey){
@@ -5660,6 +5660,7 @@ $('#openAny').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   const ext=(f.name.match(/\.([^.]+)$/)||['',''])[1].toLowerCase();
   if(ext==='bmn'){ openBmnText(await f.text(), f.name); bmnFile={name:f.name, handle:null}; return; }
+  if(!['musicxml','xml','mxl','bra','brf','brl','txt'].includes(ext)){ const m=`No se puede abrir «${f.name}». Se abren archivos .bmn, .bra, .brf, .brl, .txt en braille y MusicXML (.musicxml, .xml, .mxl).`; ioMsg(esc(m),true); announce(m); return; }
   const target = ['musicxml','xml','mxl'].includes(ext) ? $('#importFile') : $('#importBrl');
   const dt=new DataTransfer(); dt.items.add(f); target.files=dt.files; target.dispatchEvent(new Event('change',{bubbles:true}));
 });
