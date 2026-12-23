@@ -3913,6 +3913,8 @@ function readBrailleScore(text,tb){
     } else {
       text = /(^|\s),{1,2}[A-Za-z]/.test(tr) && !/[%<_]/.test(tr) || (!music && /^\s{5,}\S/.test(r) && toks.length<=6 && toks.every(t=>/^[,.]?[A-Za-z']{2,}[.,]?$/.test(t)));
     }
+    // segundo renglón de un título con el paréntesis abierto: «…(Álbum de la» / «juventud)»
+    { const pt=info.texts[info.texts.length-1]||''; if(!text && !music && !musicLine(tr) && pt.split('(').length>pt.split(')').length && brlText(r,tb).includes(')')) text=true; }
     if(!text && isSig(cs.map(c=>c==null?SPACE:c))){
       if(!music && info.key==null && !info.time){ const g=sigOf(cs.map(c=>c==null?SPACE:c)); info.key=g.k; info.time=g.t; continue; }
       info.lines.push(cs.map(c=>c==null?SPACE:c)); music=true; continue;
