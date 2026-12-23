@@ -2,6 +2,10 @@
 #partsList{min-height:15em}
 #hdrBar:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;background:var(--paper);font-size:.9rem}
 #hdrBar p{margin:0;flex:1 1 22em}
+.ref-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0 0}
+.ref-head h2{padding-top:4px}
+.hbar:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;background:var(--paper);font-size:.9rem}
+.hbar p{margin:0;flex:1 1 100%}
 </style></head><body>
 <title>Braille Music Notepad</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -57,7 +61,7 @@ select.btn{display:inline-block;width:auto;max-width:230px;background:var(--pape
 .credits a{color:inherit}
 .tempo input{width:52px;border:0;background:transparent;font-variant-numeric:tabular-nums;text-align:right}
 
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:16px;align-items:start}
 @media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
 
@@ -143,7 +147,7 @@ select.btn{display:inline-block;width:auto;max-width:230px;background:var(--pape
 .status .now .dotsnum{font-family:var(--f-mono);color:var(--muted)}
 .warns{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
 .warns li{color:var(--warn)} .warns li.e{color:var(--err)} .warns li.tip{color:var(--muted)}
-.warns .wgo{all:unset;cursor:pointer;color:inherit;text-decoration:underline;text-underline-offset:2px} .warns .wgo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.warns .wgo,.warns .wall{all:unset;cursor:pointer;color:inherit;text-decoration:underline;text-underline-offset:2px} .warns .wgo:focus-visible,.warns .wall:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Máquina Perkins */
 .perkins{background:var(--paper);border-radius:6px;padding:16px 20px 18px;box-shadow:0 1px 0 var(--line)}
@@ -172,7 +176,7 @@ select.btn{display:inline-block;width:auto;max-width:230px;background:var(--pape
 @media (max-width:980px){.ref{position:static}}
 .ref h2{font-size:1rem;margin:0;padding:14px 16px 4px}
 .ref .sub{margin:0;padding:0 16px 10px;font-size:.8rem;color:var(--muted)}
-.ref-body{display:grid;grid-template-columns:minmax(8.5rem,34%) 1fr;border-top:1px solid var(--line)}
+.ref-body{display:grid;grid-template-columns:8.2rem minmax(0,1fr);border-top:1px solid var(--line)}
 .tabs{display:flex;flex-direction:column;gap:2px;padding:10px 8px;border-right:1px solid var(--line)}
 .tab{border:0;background:transparent;padding:6px 9px;border-radius:6px;cursor:pointer;font-size:.82rem;color:var(--muted);text-align:left}
 .tab:focus-visible,.sign:focus-visible,.note-p:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -282,6 +286,8 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <optgroup label="Voces"><option value="aah">Coro (Aah)</option></optgroup>
         <optgroup label="Otros"><option value="synth">Sintetizador</option></optgroup>
       </select></label>
+      <button class="btn" type="button" id="undoBtn" title="Deshacer el último cambio (Ctrl+Z)">Deshacer</button>
+      <button class="btn" type="button" id="refBtn" aria-expanded="false" aria-controls="ref" title="Mostrar u ocultar el cuadro de signos (F9)">Cuadro de signos</button>
       <span class="sound-status" id="soundStatus" aria-live="polite"></span>
       <input type="file" id="importFile" accept=".musicxml,.xml,.mxl" hidden>
       <input type="file" id="openAny" accept=".bmn,.bra,.brf,.brl,.musicxml,.xml,.mxl,.txt" hidden>
@@ -508,6 +514,10 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
             <p><b>Encabezado musical.</b> Escribe en braille, en el renglón 1, la armadura, el compás y, si quieres, el tempo. También puedes elegirlos en los campos de arriba y pulsar Aceptar.</p>
             <button class="btn primary" type="button" id="hdrOk" title="Enter">Aplicar encabezado</button> <button class="btn" type="button" id="hdrNo" title="Escape">Seguir sin encabezado</button>
           </div>
+          <div id="rhfBar" class="hbar" role="group" aria-label="Digitación de la mano derecha" hidden>
+            <p><b>Digitación de la mano derecha</b> para la nota del cursor: elige el dedo o pulsa su letra.</p>
+            <button class="btn" type="button" data-rh="p">p · pulgar</button><button class="btn" type="button" data-rh="i">i · índice</button><button class="btn" type="button" data-rh="m">m · medio</button><button class="btn" type="button" data-rh="a">a · anular</button><button class="btn" type="button" data-rh="c">c · meñique</button><button class="btn" type="button" data-rh="del">Borrar</button><button class="btn" type="button" data-rh="no">Cancelar</button>
+          </div>
           <div id="sheet" tabindex="0" role="application" aria-roledescription="hoja de musicografía braille" aria-label="Hoja braille"></div>
           <textarea id="brlLine" tabindex="0" aria-label="Hoja braille" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" hidden></textarea>
         </div>
@@ -544,14 +554,15 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
           <button class="btn primary" id="commitBtn" type="button">Escribir celda</button>
           <button class="btn" id="clearLatch" type="button">Soltar puntos</button>
         </div>
-        <p class="help">Con el teclado físico, mantén pulsadas a la vez las teclas de los puntos y suéltalas: la celda se escribe al soltar. <kbd>F</kbd> <kbd>D</kbd> <kbd>S</kbd> = puntos 1 2 3, <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> = puntos 4 5 6. <kbd>Espacio</kbd> separa compases, <kbd>Enter</kbd> cambia de línea, <kbd>←</kbd> <kbd>→</kbd> mueven el cursor. En pantalla táctil, toca los puntos y luego «Escribir celda». Algunos teclados no registran más de tres o cuatro teclas a la vez; si falla un acorde, prueba con otro teclado o con los botones. Puedes pegar texto braille Unicode o ASCII braille (BRF) en la hoja.</p>
+        <p class="help">Con el teclado físico, mantén pulsadas a la vez las teclas de los puntos y suéltalas: la celda se escribe al soltar. <kbd>F</kbd> <kbd>D</kbd> <kbd>S</kbd> = puntos 1 2 3, <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> = puntos 4 5 6. <kbd>Espacio</kbd> separa compases, <kbd>Enter</kbd> cambia de línea, <kbd>←</kbd> <kbd>→</kbd> mueven el cursor. Con el ratón o en pantalla táctil, pulsa los puntos uno por uno y luego «Escribir celda». Algunos teclados no registran más de tres o cuatro teclas a la vez; si falla un acorde, prueba con otro teclado o con los botones. Puedes pegar texto braille Unicode o ASCII braille (BRF) en la hoja.</p>
         <p class="help"><b>Menús:</b> <kbd>F10</kbd> o <kbd>Alt</kbd> llevan a la barra de menús; <kbd>Alt</kbd> + la letra subrayada abre cada menú (<kbd>Alt</kbd> + <kbd>A</kbd> Archivo, <kbd>E</kbd> Edición, <kbd>O</kbd> Formato, <kbd>V</kbd> Ver, <kbd>L</kbd> Lectura, <kbd>R</kbd> Reproducción, <kbd>H</kbd> Herramientas, <kbd>Y</kbd> Ayuda). Todos los atajos están en Ayuda › Atajos de teclado; <kbd>F1</kbd> abre las instrucciones.</p>
       </section>
     </div>
 
     <aside class="ref" id="ref" aria-label="Cuadro de signos">
-      <h2>Cuadro de signos</h2>
-      <p class="sub" id="refHelp">Flechas arriba y abajo: categorías. Enter: entrar en la categoría. Dentro, las flechas recorren los signos y Enter o Espacio inserta el signo y cierra el cuadro. Escape vuelve atrás.</p>
+      <div class="ref-head"><h2>Cuadro de signos</h2><button class="btn" type="button" id="refX">Cerrar</button></div>
+      <p class="sub">Con el ratón: haz clic en una categoría y luego en el signo; se escribe donde está el cursor y el cuadro sigue abierto.</p>
+      <p class="sub" id="refHelp">Con el teclado: flechas arriba y abajo: categorías. Enter: entrar en la categoría. Dentro, las flechas recorren los signos y Enter o Espacio inserta el signo y cierra el cuadro. Escape vuelve atrás.</p>
       <div class="ref-body">
         <div class="tabs" role="tablist" id="tabs" aria-orientation="vertical" aria-label="Categorías de signos" aria-describedby="refHelp"></div>
         <div class="panel" id="panel" role="tabpanel"></div>
@@ -680,6 +691,12 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>La alteración que agrega el transcriptor, aunque no esté impresa, lleva delante el punto 5 (6.2); se lee «de recuerdo». Es obligatoria, por ejemplo, cuando una nota ligada empieza una línea braille nueva (10.1.3).</li>
         <li>Cuartos de tono (6.3): punto 4 delante del sostenido o del bemol para un cuarto de tono, y puntos 4-5-6 para tres cuartos. Al exportar a LilyPond se escribe la nota más cercana con la indicación «¼ de tono» encima; el MusicXML los conserva exactos.</li>
         <li>El punto 6 delante de una alteración indica que está impresa encima o debajo de la nota, como en los adornos (6.1); no cambia la altura de la nota.</li>
+      </ul>
+      <h4>Uso con el ratón</h4>
+      <ul>
+        <li>Todo se puede hacer con el ratón. Haz clic en la hoja braille para poner el cursor, arrastra para seleccionar celdas, o haz clic en una nota de la tinta para ir a su celda.</li>
+        <li>Para escribir: el botón <b>Cuadro de signos</b>, arriba, abre todos los signos; un clic en el signo lo escribe donde está el cursor. También sirve el teclado Perkins en pantalla: pulsa los puntos uno por uno y luego «Escribir celda».</li>
+        <li><b>Deshacer</b>, arriba, quita el último cambio. Un clic en un aviso, debajo de la tinta, lleva a su lugar.</li>
       </ul>
       <h4>Armadura, compás y tempo</h4>
       <ul>
@@ -3377,7 +3394,7 @@ function applyToSel(arr){
   else if(arr.length>=2 && ART2[arr[0]] && arr[1]===ST && (arr.length===2 || (arr.length===4 && arr[2]===arr[0] && arr[3]===ST))) art=[arr[0],ST];
   if(!isSlur && !isBrk && !art) return false;
   const notes=selNotes(r), n=notes.length;
-  if(n < (art?1:2)){ announce(n ? 'Para ligar, selecciona al menos dos notas' : 'La selección no tiene notas'); return true; }
+  if(n < (art?1:2)){ toast(n ? 'Para ligar, selecciona al menos dos notas' : 'La selección no tiene notas'); return true; }
   const after=t=>t.ev.cellEnd ?? t.end, ops=[]; let msg;
   if(isSlur){
     if(n<=4){ for(let j=0;j<n-1;j++) ops.push([after(notes[j]),[S]]); msg=`Ligadura de expresión de ${n} notas: ligadura sencilla después de cada nota menos la última`; }
@@ -3445,7 +3462,8 @@ function del(){ if(caret>=cells.length) return; snapshot(); cells.splice(caret,1
 function moveCaret(d){ caret=Math.max(0,Math.min(cells.length,caret+d)); navOn=true; renderBraille(); updateStatus(); highlightInk(); announceAt(caret, true); previewAt(); }
 
 function tokenAt(i){ if(!P||i<0) return null; return P.tokens.find(t=>i>=t.start&&i<t.end)||null; }
-function announce(t){ const a=$('#announce'); a.textContent=''; setTimeout(()=>a.textContent=t,30); }
+let cmdSay=false;   // mientras se ejecuta un comando de menú, lo que se anuncia también se muestra
+function announce(t){ if(cmdSay){ cmdSay=false; showToast(t); } const a=$('#announce'); a.textContent=''; setTimeout(()=>a.textContent=t,30); }
 // Lo que se dice de la celda i según el modo de lectura. En «solo el sonido», las notas no se dicen: se oyen.
 // Nombre de lo que es esta celda: en una nota, cada signo previo (octava, alteración…) dice lo suyo y la celda de la nota dice nota y valor
 const OCT_ORD=['Octava 0','Primera octava','Segunda octava','Tercera octava','Cuarta octava','Quinta octava','Sexta octava','Séptima octava','Octava 8'];
@@ -3533,14 +3551,15 @@ function updateChips(){
   if(P.parts && P.parts.length>1) chips.push('Partes: '+P.parts.map(p=>p.name).join(', '));
   $('#chips').innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('');
 }
+let warnsAll=false;
 function updateStatus(){
   const ci=curIdx(), t=tokenAt(ci);
   $('#nowText').textContent = ci>=cells.length ? (cells.length?'Fin de la hoja':'La hoja está vacía') : t && t.kind!=='space' ? t.label : (ci<0?'Cursor al inicio de la hoja':'Espacio: barra de compás');
   $('#nowDots').textContent = ci>=0 && ci<cells.length ? `Celda ${ci+1} · puntos ${dotsOf(cells[ci])}` : '';
-  const ws=P.warnings.slice(0,8);
+  const ws=warnsAll?P.warnings:P.warnings.slice(0,8);
   // Cada aviso con lugar conocido es un botón: Enter (o clic) lleva el cursor allí
   const atOf=w=>{ let at=w.at; if(at==null){ const m=/^Celda (\d+)/.exec(w.text); if(m) at=Number(m[1])-1; } return at!=null && at>=0 && at<cells.length ? at : null; };
-  $('#warns').innerHTML = ws.map(w=>{ const at=atOf(w); return `<li class="${w.level==='err'?'e':w.level==='tip'?'tip':''}">${at!=null?`<button type="button" class="wgo" data-at="${at}">${esc(w.text)}</button>`:esc(w.text)}</li>`; }).join('') + (P.warnings.length>8?`<li>…y ${P.warnings.length-8} avisos más</li>`:'');
+  $('#warns').innerHTML = ws.map(w=>{ const at=atOf(w); return `<li class="${w.level==='err'?'e':w.level==='tip'?'tip':''}">${at!=null?`<button type="button" class="wgo" data-at="${at}">${esc(w.text)}</button>`:esc(w.text)}</li>`; }).join('') + (P.warnings.length>8?`<li><button type="button" class="wall">${warnsAll?'Ver solo los primeros 8':`Ver ${P.warnings.length-8} avisos más`}</button></li>`:'');
 }
 
 function computeMeasureWarnCells(){
@@ -4264,7 +4283,8 @@ $('#dlgSolo').addEventListener('close',()=>{ if($('#dlgSolo').returnValue!=='yes
 function loadExample(k){ const ex=EXAMPLES[k]; $('#ioMsg').hidden=true; snapshot(); bmnFile=null; hdrEdit=null; const h=stripHeader(ex.cells); cells=h.cells.slice(); caret=cells.length; setup={...blankSetup(), key:h.key??0, time:h.time, bpm:ex.bpm||null}; syncSetupUI(); setMeta(ex.title,ex.meta); update(); sheetEl.focus({preventScroll:true}); announce('Ejemplo cargado: '+ex.title); }
 function newSheet(){ snapshot(); bmnFile=null; hdrEdit=null; cells=[]; caret=0; setup=blankSetup(); syncSetupUI(); setMeta('',{}); update(); sheetEl.focus(); announce('Hoja nueva'); }
 let toastT=null;
-function toast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true,2200); announce(t); }
+function showToast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true,Math.max(2400,Math.min(9000,String(t).length*65))); }
+function toast(t){ cmdSay=false; showToast(t); announce(t); }
 async function copyText(txt,what){
   const ok=what+' copiado al portapapeles';
   try{ await navigator.clipboard.writeText(txt); toast(ok); }
@@ -4641,7 +4661,7 @@ async function exportXml(){
     }catch(err){ if(err && err.code==='declined') return; ioMsg('No se pudo guardar el archivo. Usa «Copiar MusicXML» y pégalo en un archivo de texto con extensión .musicxml.',true); }
   } else {
     const r=await pickAndSave(name+'.musicxml', new Blob([xml],{type:'application/vnd.recordare.musicxml+xml'})); if(!r) return;
-    announce(savedMsg(r));
+    toast(savedMsg(r));
   }
 }
 
@@ -4654,11 +4674,11 @@ async function exportLy(){
       const zip=zipStore([{name:name+'.ly',data:new TextEncoder().encode(ly)}]);
       await dl.save({filename:name+'_lilypond.zip',data:new Blob([zip])});
       ioMsg(`Se guardó <b>${esc(name)}_lilypond.zip</b>. Descomprímelo y, en la carpeta donde quede <b>${esc(name)}.ly</b>, escribe <b>lilypond ${esc(name)}.ly</b>: LilyPond crea el PDF y un archivo MIDI. El .ly es texto: puedes abrirlo y corregirlo en el Bloc de notas.`);
-      announce('Archivo LilyPond guardado');
+      toast('Archivo LilyPond guardado');
     }catch(err){ if(err && err.code==='declined') return; ioMsg('No se pudo guardar el archivo. Usa Edición › Copiar como LilyPond y pégalo en un archivo de texto con extensión .ly.',true); }
   } else {
     const r=await pickAndSave(name+'.ly', new Blob([ly],{type:'text/plain;charset=utf-8'})); if(!r) return;
-    announce(savedMsg(r));
+    toast(savedMsg(r));
   }
 }
 $('#title').addEventListener('input',e=>{ title=e.target.value; updateMetaSum(); save(); clearTimeout(inkTimer); inkTimer=setTimeout(renderInk,300); });
@@ -4837,7 +4857,7 @@ function startRhf(){
   const T=rhfTarget();
   if(!T){ announce('Pon el cursor sobre una nota para escribir debajo la digitación de la mano derecha'); return; }
   if(T.col===0){ announce('La nota está al principio de la línea: la línea de digitación necesita un espacio delante'); return; }
-  rhfMode=T; announce('Mano derecha para '+cellName(caretNoteCell(T))+': pulsa p, i, m, a, c o x. Retroceso la borra, Escape cancela');
+  rhfMode=T; $('#rhfBar').hidden=false; announce('Mano derecha para '+cellName(caretNoteCell(T))+': pulsa p, i, m, a, c o x. Retroceso la borra, Escape cancela');
 }
 const caretNoteCell=T=>T.L[T.li][0]+T.col;
 function rhfLineAfter(L,li){ const k=li+1; if(k>=L.length) return null; const [a,b]=L[k]; if(a>=b || cells[a]!==SPACE) return null;
@@ -4860,16 +4880,20 @@ function applyRhf(T,f){
 document.addEventListener('keydown',e=>{
   if(!rhfMode) return;
   if(e.ctrlKey||e.altKey||e.metaKey) return;   // el propio Ctrl+Mayús+F y otros atajos no cuentan como respuesta
-  const T=rhfMode; let f=RHF_KEY[e.code], del=e.key==='Backspace'||e.key==='Delete';
-  if(e.key==='Shift') return;
-  e.preventDefault(); e.stopPropagation(); rhfMode=null;
-  if(e.key==='Escape'){ announce('Cancelado'); return; }
-  if(!f && !del){ announce('Esa tecla no es una digitación. Cancelado'); return; }
+  if(e.key==='Shift' || e.key==='Tab' || (e.target.closest && e.target.closest('#rhfBar') && (e.key==='Enter'||e.key===' '))) return;
+  e.preventDefault(); e.stopPropagation();
+  finishRhf(RHF_KEY[e.code], e.key==='Backspace'||e.key==='Delete', e.key==='Escape');
+},true);
+function finishRhf(f,del,esc){
+  const T=rhfMode; rhfMode=null; $('#rhfBar').hidden=true; sheetEl.focus({preventScroll:true});
+  if(esc){ announce('Cancelado'); return; }
+  if(!f && !del){ toast('Esa tecla no es una digitación. Cancelado'); return; }
   const keep=caret, err=applyRhf(T, del?null:f);
-  if(err){ announce(err); return; }
+  if(err){ toast(err); return; }
   caret=keep; navOn=true; update();
   announce(del ? 'Digitación borrada' : 'Mano derecha '+rhfSay(f)+' bajo '+cellName(caretNoteCell(T)).replace(/, mano derecha .*$/,''));
-},true);
+}
+$('#rhfBar').addEventListener('click',e=>{ const b=e.target.closest('[data-rh]'); if(!b || !rhfMode) return; const v=b.dataset.rh; finishRhf(/^(del|no)$/.test(v)?null:v, v==='del', v==='no'); });
 // ---------- Encabezado musical en braille: armadura, compás e indicación metronómica ----------
 // Se escribe con el teclado braille en una línea provisional al principio de la hoja; Enter lo pasa a los campos
 // (armadura, compás y tempo) y quita la línea; Escape la quita sin cambiar nada.
@@ -4977,13 +5001,13 @@ let starting=false;
 $('#playBtn').addEventListener('click',async()=>{
   if(playing){ stopPlay(); return; }
   if(starting) return;
-  const seq=buildPlayback(P); if(!seq.length){ announce('No hay notas para escuchar'); return; }
-  let ctx; try{ ctx=getCtx(); ctx.resume&&ctx.resume(); }catch(e){ announce('El navegador no permite reproducir sonido'); return; }
+  const seq=buildPlayback(P); if(!seq.length){ toast('No hay notas para escuchar'); return; }
+  let ctx; try{ ctx=getCtx(); ctx.resume&&ctx.resume(); }catch(e){ toast('El navegador no permite reproducir sonido'); return; }
   // Sonido de cada parte; se descargan los que falten antes de empezar
   const vp={}; for(const it of seq){ const pid=it.ev.part||'main'; if(!vp[pid]) vp[pid]=voiceForPart(pid); }
   const need=[...new Set(Object.values(vp).map(v=>v[0]))].filter(id=>!setReady(id));
   if(need.length){
-    starting=true; $('#playBtn').textContent='Cargando…'; announce('Cargando '+need.map(k=>VOICES[k].n.toLowerCase()).join(', '));
+    starting=true; $('#playBtn').textContent='Cargando…'; toast('Cargando '+need.map(k=>VOICES[k].n.toLowerCase()).join(', '));
     await Promise.all(need.map(loadSet)); starting=false; $('#playBtn').textContent='▶ Escuchar';
   }
   const bpm=tempoQ(), q=60/bpm;
@@ -5049,7 +5073,7 @@ view.ref=false;   // el cuadro de signos empieza oculto; se abre con F9 (como la
 function saveView(){ try{ localStorage.setItem(STORE+'-view',JSON.stringify(view)); }catch(e){} }
 function applyView(){
   sheetEl.classList.toggle('hide-caps',!view.caps); sheetEl.classList.toggle('hide-empty',!view.empty);
-  $('#ref').hidden=!view.ref; $('#layout').classList.toggle('noref',!view.ref);
+  $('#refBtn').setAttribute('aria-expanded',String(!!view.ref)); $('#ref').hidden=!view.ref; $('#layout').classList.toggle('noref',!view.ref);
   $('#perkins').hidden=!view.perkins;
   if(view.theme==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',view.theme);
   setCheck('vCaps',view.caps); setCheck('vEmpty',view.empty); setCheck('vRef',view.ref); setCheck('vPerkins',view.perkins);
@@ -5076,7 +5100,7 @@ function goToCell(at, msg){
   const here = caret<cells.length ? cellSpeech(caret, readMode==='dots'||readMode==='sound' ? 'name' : readMode) : '';
   announce(String(msg).replace(/\.\s*$/,'')+(here?'. Cursor en: '+here:'.'));
 }
-$('#warns').addEventListener('click',e=>{ const b=e.target.closest('.wgo'); if(!b) return; const L=warnList(), at=Number(b.dataset.at), w=L.find(x=>x.at===at);
+$('#warns').addEventListener('click',e=>{ if(e.target.closest('.wall')){ warnsAll=!warnsAll; updateStatus(); $('#warns .wall').focus(); return; } const b=e.target.closest('.wgo'); if(!b) return; const L=warnList(), at=Number(b.dataset.at), w=L.find(x=>x.at===at);
   goToCell(at, w ? w.text : b.textContent); });
 function gotoWarn(dir){
   closeMenus(); sheetEl.focus({preventScroll:true});
@@ -5133,9 +5157,11 @@ function runCmd(cmd){
   const c=COMMANDS[cmd]; if(!c) return;
   closeMenus();
   if(!c[1]) backFromMenu();
-  c[0]();
+  cmdSay=!/^(tpl\d+|insHdr|insRhf|goSheet|quit|ex\d)$/.test(cmd) || (cmd==='insRhf' && !rhfTarget());
+  try{ c[0](); } finally { cmdSay=false; }
 }
 TOPS.forEach((t,i)=>{
+  t.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse' && t.getAttribute('aria-expanded')!=='true' && TOPS.some(x=>x.getAttribute('aria-expanded')==='true')) openMenu(t,'first'); });
   t.addEventListener('click',()=>{ t.getAttribute('aria-expanded')==='true' ? (closeMenus(), focusTop(t)) : openMenu(t,'first'); });
   t.addEventListener('keydown',e=>{
     const k=e.key, mv=d=>TOPS[(i+d+TOPS.length)%TOPS.length];
@@ -6021,6 +6047,9 @@ $('#dlgParts').addEventListener('close',()=>{
   setTimeout(()=>announce(`Instrumentos: ${nm}.`),80);
 });
 COMMANDS.parts=[openParts,1];
+$('#undoBtn').addEventListener('click',()=>{ if(!history.length){ toast('No hay nada que deshacer'); return; } undo(); sheetEl.focus({preventScroll:true}); });
+$('#refBtn').addEventListener('click',()=>{ if(view.ref) refClose(); else goRef(); });
+$('#refX').addEventListener('click',refClose);
 $('#partsBtn').addEventListener('click',()=>{ menuReturn=null; openParts(); });
 
 // ---------- Arranque ----------
