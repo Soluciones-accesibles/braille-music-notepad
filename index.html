@@ -314,8 +314,9 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl8"><span class="chk"></span>Trío con piano</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl9"><span class="chk"></span>Cuarteto de cuerdas</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl10"><span class="chk"></span>Quinteto de viento</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl11"><span class="chk"></span>Coro SATB</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl12"><span class="chk"></span>Coro SATB y piano</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl11"><span class="chk"></span>Banda (voz, guitarra eléctrica, bajo y batería)</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl12"><span class="chk"></span>Coro SATB</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl13"><span class="chk"></span>Coro SATB y piano</button></li>
             </ul>
           </li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="openAny" aria-keyshortcuts="Control+O"><span class="chk"></span>Abrir…<span class="sc">Ctrl+O</span></button></li>
@@ -758,7 +759,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       </ul>
       <h4>Plantillas (Archivo › Crear desde plantilla)</h4>
       <ul>
-        <li>Crean una hoja nueva con la primera paralela preparada: el número de compás y una línea por parte con su signo, en compás sobre compás. Para solistas hay melodía, piano, guitarra, órgano y batería; con acompañamiento, voz y piano, voz y guitarra, e instrumento y piano; para conjuntos, trío con piano, cuarteto de cuerdas y quinteto de viento; y para coro, SATB solo o con piano.</li>
+        <li>Crean una hoja nueva con la primera paralela preparada: el número de compás y una línea por parte con su signo, en compás sobre compás. Para solistas hay melodía, piano, guitarra, órgano y batería; con acompañamiento, voz y piano, voz y guitarra, e instrumento y piano; para conjuntos, trío con piano, cuarteto de cuerdas, quinteto de viento y banda (voz, guitarra eléctrica, bajo eléctrico y batería); y para coro, SATB solo o con piano.</li>
         <li>En «Instrumento y piano» se elige primero el instrumento (cuerdas, maderas o metales). La de órgano tiene tres partes: mano derecha, mano izquierda y pedales.</li>
         <li>El cursor queda tras el signo de la primera parte. Con <kbd>Enter</kbd> pasas a la parte siguiente y, desde la última, empieza la paralela del compás siguiente con todos los signos de parte.</li>
         <li>Las voces del coro usan los identificadores del BANA (S, A, T, B); el tenor va en clave de sol con 8 debajo y sus intervalos, como los del bajo, se leen hacia arriba. En un coro, «B» es el bajo; en otras obras es el fagot. Voz (V), guitarra (GTR), guitarra eléctrica (EGT), bajo eléctrico (BGT), saxofones (SSX, ASX, TSX y BSX) y violín solista (VN) no están en la tabla 29 del BANA: conviene explicarlos en la tabla de instrumentos.</li>
@@ -4313,6 +4314,7 @@ const TEMPLATES=[
   {n:'Trío con piano', parts:['i:vn','i:vc','rh','lh']},
   {n:'Cuarteto de cuerdas', parts:['i:v1','i:v2','i:vl','i:vc']},
   {n:'Quinteto de viento', parts:['i:fl','i:o','i:cl','i:hn','i:b']},
+  {n:'Banda', parts:['i:v','i:egt','i:bgt','i:hh','i:sdr','i:bdr'], tip:'La letra se agrega con Formato › Insertar › Letra. Con la tecla I puedes agregar o quitar instrumentos.'},
   // Coro
   {n:'Coro SATB', parts:['i:s','i:a','i:t','i:b'], tip:'La letra se agrega con Formato › Insertar › Letra.'},
   {n:'Coro SATB y piano', parts:['i:s','i:a','i:t','i:b','rh','lh'], tip:'La letra se agrega con Formato › Insertar › Letra.'},
