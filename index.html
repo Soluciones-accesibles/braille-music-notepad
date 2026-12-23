@@ -356,6 +356,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       </li>
       <li role="none"><button class="mb" role="menuitem" id="mbFormat" aria-haspopup="menu" aria-expanded="false" aria-controls="mnFormat" aria-keyshortcuts="Alt+O" tabindex="-1"><span>F<u>o</u>rmato</span></button>
         <ul class="menu" role="menu" id="mnFormat" aria-label="Formato" hidden>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="parts" aria-keyshortcuts="I"><span class="chk"></span>Instrumentos…<span class="sc">I</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnIns"><span class="chk"></span>Insertar<span class="sc" aria-hidden="true">▸</span></button>
             <ul class="menu sub" role="menu" id="mnIns" aria-label="Insertar" hidden>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insHdr" aria-keyshortcuts="Control+Shift+E"><span class="chk"></span>Armadura, compás y tempo (en braille)<span class="sc">Ctrl+Mayús+E</span></button></li>
@@ -578,6 +579,21 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       <div class="dlg-actions"><button class="btn primary" value="yes">Aceptar</button><button class="btn" value="no" formnovalidate>Cancelar</button></div>
     </form>
   </dialog>
+  <dialog id="dlgParts" class="small" aria-labelledby="partsT" aria-describedby="partsD">
+    <div class="dlg-head"><h2 id="partsT">Instrumentos de la partitura</h2></div>
+    <div class="dlg-body">
+      <p id="partsD" class="doc-note">Los cambios se aplican al pulsar Aceptar. Después, Ctrl+Z los deshace.</p>
+      <div class="doc-opts" style="flex-direction:column;align-items:stretch">
+        <label class="fld" style="flex-direction:column;align-items:stretch">En la partitura <select id="partsList" size="7" aria-keyshortcuts="Delete"></select></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="partsDel">Quitar</button><button class="btn" type="button" id="partsUp">Subir</button><button class="btn" type="button" id="partsDown">Bajar</button></div>
+        <label class="fld">Instrumento para agregar <select id="partsNew"><optgroup label="Voces"><option value="s">Soprano</option><option value="a">Contralto</option><option value="t">Tenor</option><option value="b:choir">Bajo</option><option value="v">Voz</option></optgroup><optgroup label="Teclado"><option value="kb:piano">Piano</option><option value="kb:organ">Órgano</option></optgroup><optgroup label="Cuerdas"><option value="vn">Violín</option><option value="v1">Violín I</option><option value="v2">Violín II</option><option value="vl">Viola</option><option value="vc">Violonchelo</option><option value="db">Contrabajo</option><option value="gtr">Guitarra</option><option value="harp">Arpa</option></optgroup><optgroup label="Maderas"><option value="pc">Flautín</option><option value="fl">Flauta</option><option value="o">Oboe</option><option value="eh">Corno inglés</option><option value="cl">Clarinete</option><option value="bcl">Clarinete bajo</option><option value="b">Fagot</option><option value="bb">Contrafagot</option></optgroup><optgroup label="Metales"><option value="hn">Trompa</option><option value="tp">Trompeta</option><option value="tb">Trombón</option><option value="tu">Tuba</option></optgroup><optgroup label="Percusión"><option value="dr">Timbales</option><option value="cym">Platillos</option><option value="tri">Triángulo</option><option value="sdr">Caja</option><option value="bdr">Bombo</option></optgroup><optgroup label="Batería"><option value="hh">Hi-hat cerrado</option><option value="ho">Hi-hat abierto</option><option value="hp">Hi-hat con pedal</option><option value="rc">Platillo ride</option><option value="rb">Campana del ride</option><option value="cc">Platillo crash</option><option value="t1">Tom agudo</option><option value="t2">Tom medio</option><option value="ft">Tom de piso</option><option value="rim">Golpe de aro</option><option value="cb">Cencerro</option></optgroup></select></label>
+        <div><button class="btn" type="button" id="partsAdd">Agregar</button></div>
+        <label class="fld" id="partsMainFld" hidden>La música que ya está escrita es de <select id="partsMain"><optgroup label="Voces"><option value="s">Soprano</option><option value="a">Contralto</option><option value="t">Tenor</option><option value="v">Voz</option></optgroup><optgroup label="Cuerdas"><option value="vn">Violín</option><option value="v1">Violín I</option><option value="v2">Violín II</option><option value="vl">Viola</option><option value="vc">Violonchelo</option><option value="db">Contrabajo</option><option value="gtr">Guitarra</option></optgroup><optgroup label="Maderas"><option value="pc">Flautín</option><option value="fl">Flauta</option><option value="o">Oboe</option><option value="eh">Corno inglés</option><option value="cl">Clarinete</option><option value="bcl">Clarinete bajo</option><option value="b">Fagot</option><option value="bb">Contrafagot</option></optgroup><optgroup label="Metales"><option value="hn">Trompa</option><option value="tp">Trompeta</option><option value="tb">Trombón</option><option value="tu">Tuba</option></optgroup><optgroup label="Percusión"><option value="dr">Timbales</option><option value="cym">Platillos</option><option value="tri">Triángulo</option><option value="sdr">Caja</option><option value="bdr">Bombo</option></optgroup></select></label>
+      </div>
+      <p id="partsMsg" role="status" class="doc-note"></p>
+    </div>
+    <form method="dialog" class="dlg-actions"><button class="btn" value="no">Cancelar</button><button class="btn primary" value="yes" id="partsOk">Aceptar</button></form>
+  </dialog>
   <dialog id="dlgSolo" class="small" aria-labelledby="soloT">
     <form method="dialog">
       <div class="dlg-head"><h2 id="soloT">Instrumento y piano</h2></div>
@@ -711,6 +727,13 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>Las voces del coro usan los identificadores del BANA (S, A, T, B); el tenor va en clave de sol con 8 debajo y sus intervalos, como los del bajo, se leen hacia arriba. En un coro, «B» es el bajo; en otras obras es el fagot. Voz (V), guitarra (GTR) y violín solista (VN) no están en la tabla 29 del BANA: conviene explicarlos en la tabla de instrumentos.</li>
         <li>La plantilla de guitarra elige el sonido de guitarra, que suena una octava más grave de lo escrito.</li>
       </ul>
+      <h4>Instrumentos de la partitura (Formato › Instrumentos, tecla I)</h4>
+      <ul>
+        <li>En la hoja, la tecla <kbd>I</kbd> abre el cuadro de instrumentos. La lista muestra los que tiene la partitura en su orden; <b>Quitar</b> (o <kbd>Supr</kbd> en la lista) elimina el elegido con su música, y <b>Subir</b> y <b>Bajar</b> cambian su lugar.</li>
+        <li>Para agregar, elige el instrumento y pulsa <b>Agregar</b> (o <kbd>Enter</kbd>): queda debajo del que está elegido en la lista. En los compases ya escritos, la parte nueva lleva silencios. El piano, el órgano y el arpa se agregan y se quitan enteros.</li>
+        <li>Si la hoja era una melodía sin signo de parte, el cuadro pregunta de qué instrumento es la música que ya está escrita. Un segundo instrumento igual lleva un 2 en la abreviatura (fl2).</li>
+        <li>Nada cambia hasta pulsar Aceptar, y <kbd>Ctrl</kbd> + <kbd>Z</kbd> lo deshace.</li>
+      </ul>
       <h4>Modos de lectura (menú Lectura)</h4>
       <ul>
         <li>Al moverte por la hoja, cada celda dice lo que es ella misma: en «Do sostenido blanca, sexta octava», la celda de octava dice «Sexta octava», la del sostenido «Sostenido» y la de la nota «Do blanca».</li>
@@ -793,6 +816,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <tr><td>Alt + O</td><td>Menú Formato: Insertar título, compositor y demás datos, texto de sistema, guía de ensayo, letra, análisis armónico y bajo cifrado</td></tr>
         <tr><td>Ctrl + Mayús + R (o P)</td><td>Escuchar o detener</td></tr>
         <tr><td>Ctrl + Mayús + F y una letra</td><td>Con el cursor en una nota: escribe debajo la digitación de la mano derecha de la guitarra (p, i, m, a, c; x = ch). Retroceso la borra</td></tr>
+        <tr><td>I (en la hoja)</td><td>Instrumentos de la partitura: agregar, quitar y cambiar el orden</td></tr>
         <tr><td>Ctrl + Mayús + E</td><td>Escribir en braille la armadura, el compás y el tempo (Enter los aplica, Escape cancela)</td></tr>
         <tr><td>Ctrl + Mayús + M</td><td>Activar o desactivar el metrónomo (también durante la reproducción)</td></tr>
         <tr><td>Alt + R</td><td>Menú Reproducción: escuchar, tempo, instrumento, metrónomo y cuenta de inicio</td></tr>
@@ -970,6 +994,7 @@ function partInfo(id){
   if(id==='lh^') return {id,name:'Mano izquierda (intervalos descendentes)',short:'M. I.',kind:'hand',clef:'bass',dir:-1};
   if(id==='ped') return {id,name:'Pedales',short:'Ped.',kind:'hand',clef:'bass',dir:1};
   const ab=id.slice(2); let I=INSTR[ab];
+  if(!I){ const m=ab.match(/^([a-z]+)([2-9])$/); if(m && INSTR[m[1]]) I=[`${INSTR[m[1]][0]} ${m[2]}`,...INSTR[m[1]].slice(1)]; }   // segundo instrumento igual: fl2, cl2
   if(ab==='b' && typeof cells!=='undefined' && choirCtx()) I=['Bajo','bass',1];
   return {id,name:I?I[0]:`Parte «${ab}»`,short:ab,kind:'inst',clef:I?I[1]:'treble',abbr:ab,dir:I&&I[2]||undefined};
 }
@@ -1252,7 +1277,7 @@ function parse(cells,opts){ figDocFor=null;
       if(w && cells[j]===B(3) && (INSTR[ab] || (cells[j+1]===SPACE && !DYN[w] && !WORDS[w]))){
         const id='i:'+ab; switchPart(id);
         const t=tok(i,j+1,'part',partInfo(id).name,[ab,'parte'],{pid:id});
-        if(!INSTR[ab]) t.warn=`Celda ${i+1}: «${ab}» no está en la tabla de abreviaturas del Music Braille Code; se toma como nombre de una parte.`;
+        if(!INSTR[ab] && !(dg && INSTR[w])) t.warn=`Celda ${i+1}: «${ab}» no está en la tabla de abreviaturas del Music Braille Code; se toma como nombre de una parte.`;
         i=j+1; continue;
       }
     }
@@ -3222,7 +3247,7 @@ function checkSimple(P){
     // la primera línea de música (sin contar un encabezado de sección)
     let a0=0; while(a0<cells.length){ let b0=a0; while(b0<cells.length && cells[b0]!==NL) b0++; if(sectionHead(cells,a0,b0)) a0=b0+1; else { nl=b0; break; } }
     const first=P.tokens.find(t=>t.start>=a0 && t.start<nl && !['space','line','mnum','key','time','indent','sysnum'].includes(t.kind));
-    if(first && first.kind!=='part') W.push({level:'err',at:first.start,text:`Celda ${first.start+1}: en una partitura de varias partes, la primera línea empieza con el signo de la parte: mano derecha o izquierda, o la abreviatura del instrumento (pestaña «Partes» del cuadro de signos).`});
+    if(first && first.kind!=='part' && first.kind!=='text') W.push({level:'err',at:first.start,text:`Celda ${first.start+1}: en una partitura de varias partes, la primera línea empieza con el signo de la parte: mano derecha o izquierda, o la abreviatura del instrumento (pestaña «Partes» del cuadro de signos).`});
   }
   if(setup.timePartial) W.push({level:'warn',text:'Compás: completa las dos cifras (por ejemplo, 3 / 4).'});
   P.warnings.unshift(...W);
@@ -3636,6 +3661,7 @@ const sheetKeyDown=e=>{
   const d=DOTKEYS[e.code];
   if(d){ e.preventDefault(); if(e.repeat) return; pressed.add(e.code); chord|=1<<(d-1); keyBtn(d).classList.add('down'); updateLive(); return; }
   switch(e.code){
+    case 'KeyI': if(!e.shiftKey){ e.preventDefault(); if(!e.repeat) openParts(); } break;   // desde la línea braille llega sin código de tecla y se escribe como celda
     case 'Space': e.preventDefault(); if(!e.repeat && pressed.size===0) insert([SPACE]); break;
     case 'Enter': case 'NumpadEnter': e.preventDefault(); if(e.shiftKey) insert([NL]); else enterNextPart(); break;
     case 'Backspace': e.preventDefault(); backspace(); break;
@@ -5792,6 +5818,198 @@ $('#dlgExit').addEventListener('close',async()=>{
 });
 Object.assign(COMMANDS,{ quit:[exitApp,1] });
 Object.assign(COMMANDS,{ openAny:[()=>$('#openAny').click(),0], saveBmn:[()=>saveBmn(false),0], saveBmnAs:[()=>saveBmn(true),0] });
+
+// ===================== Formato › Instrumentos (tecla I): agregar, quitar y ordenar las partes =====================
+// La hoja se trata por paralelas: cada una es una lista de grupos de líneas, un grupo por parte. La letra va antes de su música;
+// el análisis y la digitación de la mano derecha, después. Una parte nueva lleva silencios en los compases ya escritos.
+const pidBase=id=>id.replace('^','');
+const CHOIR_AB=ids=>ids.some(x=>x==='i:s'||x==='i:a'||x==='i:t');
+function partUnits(ids){
+  const U=[]; const choir=CHOIR_AB(ids);
+  for(const id0 of ids){ const id=pidBase(id0);
+    if(['rh','lh','ped'].includes(id)){ let u=U.find(x=>x.kb); if(!u){ u={kb:true,ids:[]}; U.push(u); } if(!u.ids.includes(id)) u.ids.push(id); continue; }
+    if(id==='i:hr'||id==='i:hl'){ let u=U.find(x=>x.harp); if(!u){ u={harp:true,ids:[]}; U.push(u); } if(!u.ids.includes(id)) u.ids.push(id); continue; }
+    if(!U.some(x=>x.ids[0]===id)) U.push({ids:[id]}); }
+  return U;
+}
+function unitName(u,all){
+  if(u.kb) return u.ids.includes('ped') ? 'Órgano' : u.ids.length>1 ? 'Piano' : `Piano (solo ${partInfo(u.ids[0]).name.toLowerCase()})`;
+  if(u.harp) return 'Arpa';
+  if(u.ids[0]==='main') return 'Melodía sin instrumento indicado';
+  if(u.ids[0]==='i:b') return CHOIR_AB(all) ? 'Bajo' : 'Fagot';
+  return partInfo(u.ids[0]).name;
+}
+// Paralelas de la hoja: [{pre:[líneas], groups:[{pid, num:[celdas], lines:[…]}]}]; null si no se pueden separar las partes
+function sheetSystems(){
+  const L=linesOf(cells), sys=[]; let S=null, g=null, hold=[], hy=false, openS=true;
+  const isMain=!P.tokens.some(t=>t.kind==='part');
+  const newS=()=>{ S={pre:[],groups:[]}; sys.push(S); g=null; openS=false; };
+  const starts=[]; for(const [a,b] of L) starts.push(P.tokens.filter(t=>t.start>=a && t.start<b && t.kind!=='line'));
+  for(let q=0;q<L.length;q++){
+    const [a,b]=L[q], T=starts[q], line=cells.slice(a,b), sp=specialLine(cells,a,b), pt=T.filter(t=>t.kind==='part');
+    const wasHy=hy; hy=T.length>0 && T[T.length-1].kind==='hyphen';
+    if(sp && sp.kind==='lyrics'){ hold.push(line); continue; }
+    if(sp && (sp.kind==='harm'||sp.kind==='rhf') && g){ g.lines.push(line); continue; }
+    if(sp || !T.some(t=>!['indent','space','mnum','sysnum','guide'].includes(t.kind)&&!t.hdr)){   // textos de sistema, líneas vacías, encabezados y números solos
+      if(!S || S.groups.length) newS(); S.pre.push(...hold,line); hold=[]; continue; }
+    if(pt.length>1) return null;
+    if(!pt.length){
+      if(!isMain && g){ g.lines.push(...hold,line); hold=[]; continue; }
+      if(isMain && wasHy && g){ g.lines.push(...hold,line); hold=[]; continue; }
+      if(!isMain) return null;
+      if(!S || S.groups.length) newS();
+      const mn=T.find(t=>t.kind==='mnum'); let k=mn?mn.end:a; while(k<b && cells[k]===SPACE) k++;
+      g={pid:'main',num:[],lyr:hold,lines:[cells.slice(k,b)],from:a}; hold=[]; S.groups.push(g); continue;
+    }
+    const pid=pidBase(pt[0].pid);
+    if(!S || S.groups.some(x=>x.pid===pid)) newS();
+    let num=cells.slice(a,pt[0].start); while(num.length && num[0]===SPACE) num.shift(); while(num.length && num[num.length-1]===SPACE) num.pop();
+    g={pid,num,ind:num.length?null:cells.slice(a,b).findIndex(c=>c!==SPACE),lyr:hold,lines:[cells.slice(pt[0].start,b)],from:a}; hold=[]; S.groups.push(g);
+  }
+  if(hold.length){ if(g) g.lines.push(...hold); else { if(!S) newS(); S.pre.push(...hold); } }
+  return sys;
+}
+// Silencios que duran u (en 1/64), para la anacrusa y el compás incompleto del final
+function restsFor(u){
+  const V=[[96,B(134),1],[64,B(134),0],[48,B(136),1],[32,B(136),0],[24,B(1236),1],[16,B(1236),0],[12,B(1346),1],[8,B(1346),0],[4,B(134),0]], out=[];
+  while(u>=4-1e-6){ const v=V.find(x=>x[0]<=u+1e-6); out.push(v[1]); if(v[2]) out.push(B(3)); u-=v[0]; }
+  return out.length?out:[B(134)];
+}
+const PRE_K=new Set(['key','time','volta','rpt','segno']), POST_K=new Set(['final','rpt']);
+function restChunk(ch,part,first,last){
+  const mu=ch.pieces.map((x,k)=>['note','rest','repeat','segnoRep'].includes(x.t.kind)?k:-1).filter(k=>k>=0);
+  if(!mu.length) return ch.pieces.every(x=>PRE_K.has(x.t.kind)||POST_K.has(x.t.kind)) ? ch.pieces.flatMap(x=>x.cells) : null;
+  const a=mu[0], b=mu[mu.length-1], out=[];
+  ch.pieces.slice(0,a).forEach(x=>{ if(PRE_K.has(x.t.kind)) out.push(...x.cells); });
+  let r=ch.w>3 ? [NUM,...upDigits(ch.w),B(134)] : Array(Math.max(1,ch.w)).fill(B(134));
+  if((first||last) && part && ch.w===1){ const ev=ch.pieces[a].t.ev, m=part.measures.find(x=>x.evs.includes(ev));
+    if(m && m.full){ const s=m.evs.filter(e=>(e.type==='note'||e.type==='rest') && (e.voice||1)===1 && !e.grace).reduce((x,e)=>x+evUnits(e),0); if(s>0 && s<m.full-1e-6) r=restsFor(s); } }
+  out.push(...r);
+  ch.pieces.slice(b+1).forEach(x=>{ if(POST_K.has(x.t.kind)) out.push(...x.cells); });
+  return out;
+}
+// Aplica la lista final de instrumentos; mainId: la parte a la que pertenece una melodía que no llevaba signo
+function applyParts(units,mainId){
+  const wanted=units.flatMap(u=>u.ids.map(id=>id==='main'&&mainId?mainId:id));
+  if(!cells.length){   // hoja vacía: la primera paralela preparada
+    snapshot(); const cs=[]; let at=0;
+    wanted.forEach((id,j)=>{ if(j) cs.push(NL,SPACE,SPACE,...partSignCells(id)); else { cs.push(...loDigits(1),SPACE,...partSignCells(id)); at=cs.length; } });
+    cells=cs; caret=at; return true; }
+  const base=cells.slice();
+  let sys=sheetSystems();
+  if(!sys){ if(hasTextLines()) return false; const keep=cells; cells=layoutCells('bob'); P=parse(cells,{key:setup.key,time:setup.time,norm}); sys=sheetSystems(); if(!sys){ cells=keep; update(); return false; } }
+  const {map}=partChunks(P,cells), chunksOf=new Map();
+  for(const [id,l] of map) chunksOf.set(pidBase(id),(chunksOf.get(pidBase(id))||[]).concat(l));
+  const isMain=chunksOf.has('main') && !P.tokens.some(t=>t.kind==='part');
+  const L=[], news=wanted.filter(id=>![...sys.flatMap(s=>s.groups.map(g=>g.pid==='main'&&mainId?mainId:g.pid))].includes(id));
+  let focusAt=null;
+  sys.forEach((S,si)=>{
+    S.pre.forEach(l=>L.push(l));
+    if(!S.groups.length) return;
+    const from=S.groups[0].from, nextS=sys.slice(si+1).find(x=>x.groups.length), to=nextS?nextS.groups[0].from:Infinity;
+    const inS=id=>(chunksOf.get(id)||[]).filter(c=>c.pieces[0].t.start>=from && c.pieces[0].t.start<to);
+    const ref=S.groups.reduce((a,g)=>inS(g.pid).length>inS(a.pid).length?g:a,S.groups[0]), refCh=inS(ref.pid), all=chunksOf.get(ref.pid)||[], refPart=partsOf(P).find(p=>pidBase(p.id)===ref.pid);
+    let num=(S.groups.find(g=>g.num.length)||{num:[]}).num;
+    if(isMain && mainId){ let no=null; for(const c of refCh){ for(const x of c.pieces){ const m=x.t.ev && refPart && refPart.measures.find(y=>y.evs.includes(x.t.ev)); if(m){ no=m.no; break; } } if(no!=null) break; } num=loDigits(no!=null?no:si+1); }
+    const inds=S.groups.slice(1).map(g=>g.ind).filter(x=>x!=null), width=num.length?num.length+1:inds.length?Math.max(...inds):2;
+    // columna donde empieza la música en la parte de referencia
+    const lead=l=>{ let k=0; const s=partSign0(l); k=s; while(k<l.length && l[k]===SPACE) k++; return k; };
+    const G=S.groups.map(g=>g.pid==='main'&&mainId ? {...g,pid:mainId,lines:[[...partSignCells(mainId),...g.lines[0]],...g.lines.slice(1)]} : g);
+    // con una parte nueva, la música de todas empieza en la misma columna
+    const adding=refCh.length && wanted.some(id=>news.includes(id)), refG=G[S.groups.indexOf(ref)], lead0=refCh.length?lead(refG.lines[0]):0;
+    const col0=adding ? Math.max(...G.filter(g=>wanted.includes(g.pid)).map(g=>lead(g.lines[0])), ...news.map(id=>partSignCells(id).length), lead0) : lead0, shift=col0-lead0;
+    if(adding) for(const g of G){ const k=lead(g.lines[0]); if(k<col0) g.lines=[[...g.lines[0].slice(0,k),...Array(col0-k).fill(SPACE),...g.lines[0].slice(k)],...g.lines.slice(1)]; }
+    // comienzo de cada compás en la primera línea de la referencia, para alinear las columnas
+    const refStart=isMain?null:(()=>{ const t=P.tokens.find(x=>x.kind==='part' && x.start>=ref.from); return t?t.start:null; })();
+    const lineEnd=(()=>{ let k=ref.from; while(k<cells.length && cells[k]!==NL) k++; return k; })();
+    const rows=wanted.map(id=>{
+      const g=G.find(x=>x.pid===id); if(g) return g;
+      if(!news.includes(id) && !refCh.length) return null;
+      const l=[...partSignCells(id)]; if(refCh.length) while(l.length<col0) l.push(SPACE);
+      let n=0; refCh.forEach(c=>{ const r=restChunk(c,refPart,all[0]===c,all[all.length-1]===c); if(!r) return;
+        const st=c.pieces[0].t.start; if(n){ l.push(SPACE); if(refStart!=null && st<lineEnd) while(l.length<st-refStart+shift) l.push(SPACE); }
+        l.push(...r); n++; });
+      return {pid:id,lyr:[],lines:[l],isNew:true};
+    }).filter(Boolean);
+    rows.forEach((g,k)=>{ g.lyr&&g.lyr.forEach(x=>L.push(x));
+      if(g.isNew && focusAt==null) focusAt=L.length;
+      const head=k===0 ? [...num,...(num.length?[SPACE]:[])] : Array(width).fill(SPACE);
+      L.push([...head,...g.lines[0]]); g.lines.slice(1).forEach(x=>L.push(x)); });
+  });
+  const out=[]; let pos=0; L.forEach((l,k)=>{ if(k) out.push(NL); if(k===focusAt) pos=out.length+l.length; out.push(...l); });
+  cells=base; snapshot(); cells=out; caret=Math.min(pos,out.length); return true;
+}
+// Largo del signo de parte al comienzo de una línea
+function partSign0(l){
+  if((l[0]===B(46)||l[0]===B(456)||l[0]===B(45)) && l[1]===B(345)){ const k=l[2]===B(345)?3:2; return l[k]===B(3)?k+1:k; }
+  if(l[0]===B(345)){ let k=1; while(k<l.length && l[k]!==B(3)) k++; return k+1; }
+  return 0;
+}
+let dlgU=null, dlgU0='';
+const uKey=U=>U.map(u=>u.ids.join('+')).join('|');
+function openParts(){
+  if(hdrEdit){ announce('Termina primero el encabezado: Enter lo aplica, Escape lo cancela'); return; }
+  if($('#dlgParts').open) return;
+  const ids=[]; for(const t of P.tokens) if(t.kind==='part' && !ids.includes(pidBase(t.pid))) ids.push(pidBase(t.pid));
+  if(!ids.length && cells.length) ids.push('main');
+  dlgU=partUnits(ids); dlgU0=uKey(dlgU);
+  const rev={violin:'vn',viola:'vl',cello:'vc',bass:'db',guitar:'gtr',piccolo:'pc',flute:'fl',oboe:'o',clarinet:'cl',bassoon:'b',horn:'hn',trumpet:'tp',trombone:'tb',tuba:'tu',timpani:'dr'};
+  $('#partsMain').value=rev[sound]||'v'; $('#partsMsg').textContent='';
+  $('#partsList').innerHTML=''; drawParts(0); openDialog($('#dlgParts')); (dlgU.length?$('#partsList'):$('#partsNew')).focus();
+}
+function drawParts(sel){
+  const l=$('#partsList'), all=dlgU.flatMap(u=>u.ids); l.innerHTML='';
+  dlgU.forEach((u,k)=>{ const o=document.createElement('option'); o.value=k; o.textContent=`${k+1}. ${unitName(u,all)}${u.isNew?' (nuevo)':''}`; l.appendChild(o); });
+  if(dlgU.length) l.selectedIndex=Math.max(0,Math.min(sel,dlgU.length-1));
+  $('#partsMainFld').hidden=!(all.includes('main') && dlgU.length>1);
+}
+const partsSay=t=>{ const m=$('#partsMsg'); m.textContent=''; setTimeout(()=>{ m.textContent=t; },30); };
+function partsAdd(){
+  const v=$('#partsNew').value, all=dlgU.flatMap(u=>u.ids); let u;
+  if(v.startsWith('kb:')){ if(dlgU.some(x=>x.kb)){ partsSay('Ya hay un piano o un órgano: los signos de mano solo sirven para uno. Quítalo antes de agregar otro.'); return; } u={kb:true,ids:v==='kb:organ'?['rh','lh','ped']:['rh','lh']}; }
+  else if(v==='harp'){ if(dlgU.some(x=>x.harp)){ partsSay('Ya hay un arpa.'); return; } u={harp:true,ids:['i:hr','i:hl']}; }
+  else {
+    let ab=v.replace(':choir','');
+    if(v==='b:choir' && !CHOIR_AB(all)){ partsSay('Agrega antes soprano, contralto o tenor: sin ellas, la abreviatura «b» significa fagot.'); return; }
+    if(v==='b' && CHOIR_AB(all)){ partsSay('Con voces de coro, la abreviatura «b» significa bajo: no se puede agregar un fagot.'); return; }
+    if(all.includes('i:'+ab)){
+      if(/\d$/.test(ab) || ab==='b'&&CHOIR_AB(all)){ partsSay('Ese instrumento ya está en la partitura.'); return; }
+      let n=2; while(all.includes(`i:${ab}${n}`) || INSTR[ab+n]) n++; ab+=n; }
+    u={ids:['i:'+ab]};
+  }
+  u.isNew=true; const at=dlgU.length?$('#partsList').selectedIndex+1:0; dlgU.splice(at,0,u); drawParts(at);
+  partsSay(`${unitName(u,dlgU.flatMap(x=>x.ids))}: agregado en la posición ${at+1} de ${dlgU.length}.`+($('#partsMainFld').hidden?'':' Indica también de qué instrumento es la música que ya está escrita.'));
+}
+function partsDel(){
+  const k=$('#partsList').selectedIndex; if(k<0) return;
+  if(dlgU.length===1){ partsSay('Es el único instrumento: la partitura necesita al menos uno. Agrega otro antes de quitarlo.'); return; }
+  const nm=unitName(dlgU[k],dlgU.flatMap(x=>x.ids)); dlgU.splice(k,1); drawParts(k); $('#partsList').focus();
+  partsSay(`${nm}: se quitará con su música al aceptar. Quedan ${dlgU.length}.`);
+}
+function partsMove(d){
+  const k=$('#partsList').selectedIndex, q=k+d; if(k<0) return;
+  if(q<0||q>=dlgU.length){ partsSay(d<0?'Ya es el primero.':'Ya es el último.'); return; }
+  const [u]=dlgU.splice(k,1); dlgU.splice(q,0,u); drawParts(q); partsSay(`${unitName(u,dlgU.flatMap(x=>x.ids))}: posición ${q+1} de ${dlgU.length}.`);
+}
+$('#partsAdd').addEventListener('click',partsAdd); $('#partsDel').addEventListener('click',partsDel);
+$('#partsUp').addEventListener('click',()=>partsMove(-1)); $('#partsDown').addEventListener('click',()=>partsMove(1));
+$('#partsList').addEventListener('keydown',e=>{ if(e.key==='Delete'){ e.preventDefault(); partsDel(); } });
+$('#partsNew').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); partsAdd(); } });
+$('#dlgParts').addEventListener('close',()=>{
+  const U=dlgU; dlgU=null; if($('#dlgParts').returnValue!=='yes' || !U) return;
+  $('#dlgParts').returnValue=''; dlgReturn=sheetEl;
+  if(uKey(U)===dlgU0){ setTimeout(()=>announce('Sin cambios en los instrumentos'),80); return; }
+  const all=U.flatMap(u=>u.ids), mainId=all.includes('main') && U.length>1 ? 'i:'+$('#partsMain').value : null;
+  if(mainId && all.includes(mainId)){ const m='No se hicieron cambios: el instrumento de la música escrita es igual al que se agregó. Elige otro o agrega uno distinto.'; ioMsg(m,true); announce(m); return; }
+  const before=dlgU0.split(/[|+]/), wasBass=before.includes('i:b') && CHOIR_AB(before), wasMany=before.length>1;
+  if(!applyParts(U,mainId)){ const m='No se pudieron cambiar los instrumentos: en esta hoja hay varias partes en una misma línea junto con letra o textos. Pasa antes la hoja a compás sobre compás.'; ioMsg(m,true); announce(m); return; }
+  if(all.length>1 && layout.format!=='bob' && (!wasMany || (layout.format==='asis' && !hasTextLines() && U.some(u=>u.isNew)))){ layout.format='bob'; saveLayout(); syncLayoutUI(); }
+  $('#ioMsg').hidden=true; navOn=false; selAnchor=null; update();
+  const ids2=U.flatMap(u=>u.ids).map(x=>x==='main'&&mainId?mainId:x), nm=partUnits(ids2).map(u=>unitName(u,ids2)).join(', ');
+  if(wasBass && all.includes('i:b') && !CHOIR_AB(ids2)) ioMsg('Al quitar las demás voces del coro, la abreviatura «b» se lee como fagot.',true);
+  setTimeout(()=>announce(`Instrumentos: ${nm}.`),80);
+});
+COMMANDS.parts=[openParts,1];
 
 // ---------- Arranque ----------
 load(); savedSig=sheetSig();
