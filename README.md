@@ -27,6 +27,6 @@ Software libre bajo la licencia GNU GPL 3.0 (ver `LICENSE`). Desarrollado por So
 
 - Piano: Salamander Grand Piano (Alexander Holm), licencia CC BY 3.0.
 - Cuerdas, maderas, metales, arpa y percusión de orquesta: VSCO 2 Community Edition (Versilian Studios), dominio público (CC0); órgano grabado por Simon Dalzell (Ivy Audio).
-- Batería y coro («Aah»): banco MS Basic de MuseScore, licencia MIT (ver `creditos/LICENCIA-MS-Basic.md`).
+- Batería, coro («Aah»), saxofones y bajo eléctrico: banco MS Basic de MuseScore, licencia MIT (ver `creditos/LICENCIA-MS-Basic.md`).
 - Guitarra: muestras de «quartertone» (Freesound), tomadas de tonejs-instruments (Nicholaus Brosowsky), licencia CC BY 3.0.
 - Partitura en tinta: abcjs (licencia MIT). Exportación a MP3: lamejs (LGPL), cargado desde cdnjs.
