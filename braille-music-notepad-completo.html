@@ -294,13 +294,17 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
             <ul class="menu sub" role="menu" id="mnTpl" aria-label="Crear desde plantilla" hidden>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl0"><span class="chk"></span>Melodía</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl1"><span class="chk"></span>Piano</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl2"><span class="chk"></span>Voz y piano</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl3"><span class="chk"></span>Guitarra</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl4"><span class="chk"></span>Cuarteto de cuerdas</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl5"><span class="chk"></span>Quinteto de viento</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl6"><span class="chk"></span>Trío con piano</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl7"><span class="chk"></span>Coro SATB</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl8"><span class="chk"></span>Batería</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl2"><span class="chk"></span>Guitarra</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl3"><span class="chk"></span>Órgano</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl4"><span class="chk"></span>Batería</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl5"><span class="chk"></span>Voz y piano</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl6"><span class="chk"></span>Voz y guitarra</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl7"><span class="chk"></span>Instrumento y piano…</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl8"><span class="chk"></span>Trío con piano</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl9"><span class="chk"></span>Cuarteto de cuerdas</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl10"><span class="chk"></span>Quinteto de viento</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl11"><span class="chk"></span>Coro SATB</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tpl12"><span class="chk"></span>Coro SATB y piano</button></li>
             </ul>
           </li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="openAny" aria-keyshortcuts="Control+O"><span class="chk"></span>Abrir…<span class="sc">Ctrl+O</span></button></li>
@@ -574,6 +578,13 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       <div class="dlg-actions"><button class="btn primary" value="yes">Aceptar</button><button class="btn" value="no" formnovalidate>Cancelar</button></div>
     </form>
   </dialog>
+  <dialog id="dlgSolo" class="small" aria-labelledby="soloT">
+    <form method="dialog">
+      <div class="dlg-head"><h2 id="soloT">Instrumento y piano</h2></div>
+      <div class="dlg-body"><label class="fld">Instrumento <select id="soloSel"><optgroup label="Cuerdas"><option value="vn">Violín</option><option value="vl">Viola</option><option value="vc">Violonchelo</option><option value="db">Contrabajo</option></optgroup><optgroup label="Maderas"><option value="pc">Flautín</option><option value="fl">Flauta</option><option value="o">Oboe</option><option value="eh">Corno inglés</option><option value="cl">Clarinete</option><option value="bcl">Clarinete bajo</option><option value="b">Fagot</option></optgroup><optgroup label="Metales"><option value="hn">Trompa</option><option value="tp">Trompeta</option><option value="tb">Trombón</option><option value="tu">Tuba</option></optgroup></select></label></div>
+      <div class="dlg-actions"><button class="btn primary" value="yes">Crear</button><button class="btn" value="no" formnovalidate>Cancelar</button></div>
+    </form>
+  </dialog>
   <dialog id="dlgNew" class="small" aria-labelledby="newT" aria-describedby="newD">
     <div class="dlg-head"><h2 id="newT">Hoja nueva</h2></div>
     <div class="dlg-body"><p id="newD">¿Borrar toda la hoja y los datos de la obra? Si te arrepientes, Edición › Deshacer (<kbd>Ctrl</kbd> + <kbd>Z</kbd>) recupera la hoja.</p></div>
@@ -694,7 +705,8 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       </ul>
       <h4>Plantillas (Archivo › Crear desde plantilla)</h4>
       <ul>
-        <li>Crean una hoja nueva con la primera paralela preparada: el número de compás y una línea por parte con su signo, en compás sobre compás. Hay melodía, piano, voz y piano, guitarra, cuarteto de cuerdas, quinteto de viento, trío con piano, coro SATB y batería.</li>
+        <li>Crean una hoja nueva con la primera paralela preparada: el número de compás y una línea por parte con su signo, en compás sobre compás. Para solistas hay melodía, piano, guitarra, órgano y batería; con acompañamiento, voz y piano, voz y guitarra, e instrumento y piano; para conjuntos, trío con piano, cuarteto de cuerdas y quinteto de viento; y para coro, SATB solo o con piano.</li>
+        <li>En «Instrumento y piano» se elige primero el instrumento (cuerdas, maderas o metales). La de órgano tiene tres partes: mano derecha, mano izquierda y pedales.</li>
         <li>El cursor queda tras el signo de la primera parte. Con <kbd>Enter</kbd> pasas a la parte siguiente y, desde la última, empieza la paralela del compás siguiente con todos los signos de parte.</li>
         <li>Las voces del coro usan los identificadores del BANA (S, A, T, B); el tenor va en clave de sol con 8 debajo y sus intervalos, como los del bajo, se leen hacia arriba. En un coro, «B» es el bajo; en otras obras es el fagot. Voz (V), guitarra (GTR) y violín solista (VN) no están en la tabla 29 del BANA: conviene explicarlos en la tabla de instrumentos.</li>
         <li>La plantilla de guitarra elige el sonido de guitarra, que suena una octava más grave de lo escrito.</li>
@@ -4178,18 +4190,30 @@ $('#panel').addEventListener('click',e=>{ const b=e.target.closest('.sign'); if(
 // ---------- Acciones (las usa la barra de menús) ----------
 // Plantillas: hoja nueva con la primera paralela preparada (número de compás y signo de cada parte), en compás sobre compás
 const TEMPLATES=[
+  // Solistas
   {n:'Melodía', parts:[]},
   {n:'Piano', parts:['rh','lh']},
-  {n:'Voz y piano', parts:['i:v','rh','lh']},
   {n:'Guitarra', parts:[], sound:'guitar', tip:'Para la digitación de la mano derecha, con el cursor en una nota pulsa Ctrl+Mayús+F y la letra.'},
+  {n:'Órgano', parts:['rh','lh','ped'], sound:'piano'},
+  {n:'Batería', parts:['i:hh','i:sdr','i:bdr']},
+  // Con acompañamiento
+  {n:'Voz y piano', parts:['i:v','rh','lh'], tip:'La letra se agrega con Formato › Insertar › Letra.'},
+  {n:'Voz y guitarra', parts:['i:v','i:gtr'], tip:'La letra se agrega con Formato › Insertar › Letra.'},
+  {n:'Instrumento y piano', ask:true, parts:['i:vn','rh','lh']},
+  // Conjuntos
+  {n:'Trío con piano', parts:['i:vn','i:vc','rh','lh']},
   {n:'Cuarteto de cuerdas', parts:['i:v1','i:v2','i:vl','i:vc']},
   {n:'Quinteto de viento', parts:['i:fl','i:o','i:cl','i:hn','i:b']},
-  {n:'Trío con piano', parts:['i:vn','i:vc','rh','lh']},
+  // Coro
   {n:'Coro SATB', parts:['i:s','i:a','i:t','i:b'], tip:'La letra se agrega con Formato › Insertar › Letra.'},
-  {n:'Batería', parts:['i:hh','i:sdr','i:bdr']},
+  {n:'Coro SATB y piano', parts:['i:s','i:a','i:t','i:b','rh','lh'], tip:'La letra se agrega con Formato › Insertar › Letra.'},
 ];
-function loadTemplate(k){
-  const T=TEMPLATES[k]; $('#ioMsg').hidden=true; snapshot();
+function loadTemplate(k,solo){
+  let T=TEMPLATES[k];
+  // «Instrumento y piano»: antes se elige el instrumento
+  if(T.ask && !solo){ openDialog($('#dlgSolo')); $('#soloSel').focus(); return; }
+  if(T.ask) T={...T, n:`${partInfo(solo).name} y piano`, parts:[solo,...T.parts.slice(1)]};
+  $('#ioMsg').hidden=true; snapshot();
   let cs=[];
   T.parts.forEach((id,j)=>{ const sg=partSignCells(id); if(j===0) cs.push(...loDigits(1),SPACE,...sg); else cs.push(NL,SPACE,SPACE,...sg); });
   // el cursor queda tras el signo de la primera parte
@@ -4202,6 +4226,7 @@ function loadTemplate(k){
   startHdr({back:caret, pre:`Nueva partitura: ${T.n}.`+(names?` Partes: ${names}.`:'')});
   hdrEdit.after=`Ahora escribe el primer compás`+(names?` de ${partInfo(T.parts[0]).name}; Enter pasa a la parte siguiente.`:'.')+(T.tip?' '+T.tip:'');
 }
+$('#dlgSolo').addEventListener('close',()=>{ if($('#dlgSolo').returnValue!=='yes') return; dlgReturn=sheetEl; loadTemplate(TEMPLATES.findIndex(t=>t.ask),'i:'+$('#soloSel').value); });
 function loadExample(k){ const ex=EXAMPLES[k]; $('#ioMsg').hidden=true; snapshot(); bmnFile=null; const h=stripHeader(ex.cells); cells=h.cells.slice(); caret=cells.length; setup={...blankSetup(), key:h.key??0, time:h.time, bpm:ex.bpm||null}; syncSetupUI(); setMeta(ex.title,ex.meta); update(); sheetEl.focus({preventScroll:true}); announce('Ejemplo cargado: '+ex.title); }
 function newSheet(){ snapshot(); bmnFile=null; cells=[]; caret=0; setup=blankSetup(); syncSetupUI(); setMeta('',{}); update(); sheetEl.focus(); announce('Hoja nueva'); }
 let toastT=null;
@@ -5049,7 +5074,7 @@ const COMMANDS={
     snapshot(); cells=(s.v||1)<2 ? migrateCells(s.cells) : s.cells; title=s.title||''; meta=s.meta||{}; setup={...blankSetup(), ...(s.setup||{})};
     caret=Math.min(s.caret??cells.length,cells.length); syncMetaUI(); syncSetupUI(); update(); announce('Hoja anterior recuperada'+(title?': '+title:'')); },0],
   export:[exportXml,0], saveBrf:[saveBrf,0], exportLy:[exportLy,0], copyLy:[copyLy,0],
-  ex0:[()=>loadExample(0),1], ex1:[()=>loadExample(1),1], ex2:[()=>loadExample(2),1], ex3:[()=>loadExample(3),1], ex4:[()=>loadExample(4),1], tpl0:[()=>loadTemplate(0),1], tpl1:[()=>loadTemplate(1),1], tpl2:[()=>loadTemplate(2),1], tpl3:[()=>loadTemplate(3),1], tpl4:[()=>loadTemplate(4),1], tpl5:[()=>loadTemplate(5),1], tpl6:[()=>loadTemplate(6),1], tpl7:[()=>loadTemplate(7),1], tpl8:[()=>loadTemplate(8),1], ex5:[()=>loadExample(5),1],
+  ex0:[()=>loadExample(0),1], ex1:[()=>loadExample(1),1], ex2:[()=>loadExample(2),1], ex3:[()=>loadExample(3),1], ex4:[()=>loadExample(4),1], ex5:[()=>loadExample(5),1],
   undo:[()=>{ undo(); announce('Deshacer'); },0],
   copyBr:[copyBraille,0], copyBrf:[copyBrf,0], docView:[openDoc,1], copyAbc:[copyAbc,0], copyXml:[copyXml,0],
   vCaps:[()=>toggleView('caps','Lectura bajo las celdas visible','Lectura bajo las celdas oculta'),0],
@@ -5286,6 +5311,7 @@ const HARM_TOKEN=/^([A-Ga-g][♯♭]?:)?[ivxIVX]+|^[A-Ga-g][♯♭]?:$/;
 function sectionHead(cs,a,b){
   if(cs[a]!==SPACE) return null;
   let k=a; while(k<b && cs[k]===SPACE) k++;
+  if(cs[k]===B(345)) return null;   // con signo de palabra es la abreviatura de una parte (vc, cl, gtr…), no un encabezado
   let j=k; while(j<b && !(cs[j]===B(3) && (j+1===b || cs[j+1]===SPACE))){ if(!isTxtCell(cs[j])) return null; j++; }
   if(j>=b) return null;
   const text=decodeText(cs,k,j); if(!/[a-záéíóúüñ]{2}/i.test(text)) return null;
@@ -5699,6 +5725,7 @@ async function exportPdf(){
   }catch(e){ const m='No se pudo crear el PDF: '+(e.message||String(e)); ioMsg(esc(m),true); announce(m); }
   finally{ box.remove(); pdfBusy=false; }
 }
+TEMPLATES.forEach((t,k)=>{ COMMANDS['tpl'+k]=[()=>loadTemplate(k),1]; });
 Object.assign(COMMANDS,{ exportPdf:[exportPdf,0], saveBra:[saveBra,0], saveUni:[saveUni,0], exportMidi:[exportMidi,0], exportMp3:[exportMp3,0] });
 
 
