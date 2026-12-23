@@ -182,7 +182,7 @@ select.btn{display:inline-block;width:auto;max-width:230px;background:var(--pape
 .tab:focus-visible,.sign:focus-visible,.note-p:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media (max-width:520px){.ref-body{grid-template-columns:1fr}.tabs{border-right:0;border-bottom:1px solid var(--line)}}
 .tab[aria-selected="true"]{background:var(--accent-soft);color:var(--ink);font-weight:600}
-.panel{padding:12px 12px 16px;max-height:calc(100vh - 170px);overflow:auto}
+.panel{padding:12px 12px 16px;max-height:calc(100vh / var(--z,1) - 170px);overflow:auto}
 @media (max-width:980px){.panel{max-height:none}}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
 .sign{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 6px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
@@ -211,7 +211,7 @@ select.btn{display:inline-block;width:auto;max-width:230px;background:var(--pape
 .mb:hover,.mb[aria-expanded="true"]{background:var(--accent-soft)}
 .mb:focus-visible,.menu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .mb u{text-decoration-thickness:1.5px;text-underline-offset:2px}
-.menu{list-style:none;margin:0;padding:5px;position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:340px;max-width:calc(100vw - 32px);background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px -10px rgba(0,0,0,.45)}
+.menu{list-style:none;margin:0;padding:5px;position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:340px;max-width:calc(100vw / var(--z,1) - 32px);background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px -10px rgba(0,0,0,.45)}
 .menubar>li:nth-last-child(-n+2) .menu{left:auto;right:0}
 @media (max-width:620px){.menubar>li{position:static}.menubar{position:relative}.menu,.menubar>li:nth-last-child(-n+2) .menu{left:0;right:0;min-width:0}}
 .menu button{display:flex;width:100%;align-items:center;gap:10px;font-size:14px;padding:8px 12px;border-radius:5px}
@@ -225,12 +225,12 @@ select.btn{display:inline-block;width:auto;max-width:230px;background:var(--pape
 .menu .sub{position:static;box-shadow:none;border:0;border-left:2px solid var(--line);border-radius:0;margin:2px 0 4px 18px;min-width:0;padding:2px 0 2px 4px}
 .layout.noref{grid-template-columns:minmax(0,1fr)}
 /* Aviso breve (copiado, etc.) */
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;font-size:.9rem;z-index:40;box-shadow:0 8px 24px -8px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;font-size:.9rem;z-index:40;box-shadow:0 8px 24px -8px rgba(0,0,0,.5);max-width:calc(100vw / var(--z,1) - 32px)}
 /* Diálogos */
-dialog{border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:0;max-width:min(680px,calc(100vw - 32px));width:100%;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:0;max-width:min(680px,calc(100vw / var(--z,1) - 32px));width:100%;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(10,14,18,.45)}
-dialog.small{max-width:min(440px,calc(100vw - 32px))}
-dialog.wide{max-width:min(760px,calc(100vw - 32px))}
+dialog.small{max-width:min(440px,calc(100vw / var(--z,1) - 32px))}
+dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
 /* Vista de la transcripción: página braille de 40 celdas */
 .doc-note{font-size:.86rem;color:var(--muted)}
 .doc-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:12px}
@@ -267,6 +267,22 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
 .keytable th{color:var(--muted);font-weight:600;font-size:.8rem}
 .keytable td:first-child{white-space:nowrap;font-family:var(--f-mono);font-size:.85rem}
 .keytable caption{text-align:left;font-weight:600;padding:8px 0 4px}
+/* Alto contraste */
+:root[data-theme="hcd"]{--desk:#000;--paper:#000;--ink:#FFF;--muted:#FFF;--line:#FFF;--accent:#FFE600;--accent-soft:#3D3700;--key:#000;--key-fg:#FFF;--key-down:#7A6E00;--warn:#FFB84D;--warn-soft:#332200;--err:#FF9C9C;--err-soft:#4A0000;--dot-off:#8C8C8C;color-scheme:dark}
+:root[data-theme="hcl"]{--desk:#FFF;--paper:#FFF;--ink:#000;--muted:#000;--line:#000;--accent:#00309C;--accent-soft:#D6E0FF;--key:#000;--key-fg:#FFF;--key-down:#00309C;--warn:#6B2E00;--warn-soft:#FFE9CC;--err:#9C0000;--err-soft:#FFDCDC;--dot-off:#767676;color-scheme:light}
+:root[data-theme^="hc"] .sheet,:root[data-theme^="hc"] .perkins,:root[data-theme^="hc"] .ref,:root[data-theme^="hc"] .menubar{border:2px solid var(--line)}
+:root[data-theme^="hc"] .btn,:root[data-theme^="hc"] .k,:root[data-theme^="hc"] select,:root[data-theme^="hc"] input,:root[data-theme^="hc"] .sign{border:2px solid var(--line)}
+:root[data-theme^="hc"] .k .l{opacity:1}
+:root[data-theme^="hc"] .cell.caret::before,:root[data-theme^="hc"] .eol.caret::before{width:4px}
+:root[data-theme^="hc"] :focus-visible{outline-width:4px}
+/* Contraste alto de Windows: los puntos braille son fondos de color y sin esto no se verían */
+@media (forced-colors:active){.dots i{forced-color-adjust:none;box-shadow:inset 0 0 0 1px GrayText}.dots i.on{background:CanvasText;box-shadow:none}}
+/* Tamaño en pantalla */
+.n980 .layout{grid-template-columns:minmax(0,1fr)}.n980 .ref{position:static}.n980 .panel{max-height:none}
+.n620 .menubar>li{position:static}.n620 .menubar{position:relative}.n620 .menu:not(.sub){left:0!important;right:0!important;min-width:0}
+.n620 .keys{grid-template-columns:repeat(3,1fr) repeat(3,1fr)}
+.n520 .ref-body{grid-template-columns:1fr}.n520 .tabs{border-right:0;border-bottom:1px solid var(--line)}
+.n620 .k.space{grid-column:1 / -1;order:10;min-height:48px}.n620 .k.side{order:11;grid-column:span 3}.n620 .k[data-dot="3"]{order:1}.n620 .k[data-dot="2"]{order:2}.n620 .k[data-dot="1"]{order:3}.n620 .k[data-dot="4"]{order:4}.n620 .k[data-dot="5"]{order:5}.n620 .k[data-dot="6"]{order:6}
 </style>
 
 <div class="app">
@@ -379,7 +395,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       </li>
       <li role="none"><button class="mb" role="menuitem" id="mbFormat" aria-haspopup="menu" aria-expanded="false" aria-controls="mnFormat" aria-keyshortcuts="Alt+O" tabindex="-1"><span>F<u>o</u>rmato</span></button>
         <ul class="menu" role="menu" id="mnFormat" aria-label="Formato" hidden>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="parts" aria-keyshortcuts="I"><span class="chk"></span>Instrumentos…<span class="sc">I</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="parts" aria-keyshortcuts="Control+Shift+I"><span class="chk"></span>Instrumentos…<span class="sc">Ctrl+Mayús+I</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnObra"><span class="chk"></span>Datos de la obra<span class="sc" aria-hidden="true">▸</span></button>
             <ul class="menu sub" role="menu" id="mnObra" aria-label="Datos de la obra" hidden>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insTitle" aria-keyshortcuts="Control+Shift+D"><span class="chk"></span>Título…<span class="sc">Ctrl+Mayús+D</span></button></li>
@@ -432,13 +448,26 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="vRef" aria-checked="false" aria-keyshortcuts="F9"><span class="chk" aria-hidden="true"></span>Cuadro de signos<span class="sc">F9</span></button></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="vPerkins" aria-checked="true"><span class="chk" aria-hidden="true"></span>Teclado Perkins en pantalla</button></li>
           <li role="separator"></li>
+          <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnColor"><span class="chk"></span>Colores y contraste<span class="sc" aria-hidden="true">▸</span></button>
+            <ul class="menu sub" role="menu" id="mnColor" aria-label="Colores y contraste" hidden>
+              <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="thAuto" aria-checked="false"><span class="chk" aria-hidden="true"></span>Colores del sistema</button></li>
+              <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="thLight" aria-checked="false"><span class="chk" aria-hidden="true"></span>Fondo claro</button></li>
+              <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="thDark" aria-checked="false"><span class="chk" aria-hidden="true"></span>Fondo oscuro</button></li>
+              <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="thHcD" aria-checked="false"><span class="chk" aria-hidden="true"></span>Alto contraste, fondo negro</button></li>
+              <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="thHcL" aria-checked="false"><span class="chk" aria-hidden="true"></span>Alto contraste, fondo blanco</button></li>
+            </ul>
+          </li>
+          <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnZoom"><span class="chk"></span>Tamaño en pantalla<span class="sc" aria-hidden="true">▸</span></button>
+            <ul class="menu sub" role="menu" id="mnZoom" aria-label="Tamaño en pantalla" hidden>
+              <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="zm100" aria-checked="false"><span class="chk" aria-hidden="true"></span>Normal (100 %)</button></li>
+              <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="zm125" aria-checked="false"><span class="chk" aria-hidden="true"></span>Grande (125 %)</button></li>
+              <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="zm150" aria-checked="false"><span class="chk" aria-hidden="true"></span>Más grande (150 %)</button></li>
+              <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="zm200" aria-checked="false"><span class="chk" aria-hidden="true"></span>Muy grande (200 %)</button></li>
+            </ul>
+          </li>
+          <li role="separator"></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="goSheet" aria-keyshortcuts="Control+Shift+H"><span class="chk"></span>Ir a la hoja de trabajo<span class="sc">Ctrl+Mayús+H</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="docView"><span class="chk"></span>Transcripción braille completa…</button></li>
-          <li role="separator"></li>
-          <li role="none" class="mgl" aria-hidden="true">Colores</li>
-          <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="thAuto" aria-checked="true"><span class="chk" aria-hidden="true"></span>Colores del sistema</button></li>
-          <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="thLight" aria-checked="false"><span class="chk" aria-hidden="true"></span>Fondo claro</button></li>
-          <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="thDark" aria-checked="false"><span class="chk" aria-hidden="true"></span>Fondo oscuro</button></li>
         </ul>
       </li>
       <li role="none"><button class="mb" role="menuitem" id="mbRead" aria-haspopup="menu" aria-expanded="false" aria-controls="mnRead" aria-keyshortcuts="Alt+L" tabindex="-1"><span><u>L</u>ectura</span></button>
@@ -522,7 +551,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
           <span class="fld"><label for="fFig">Tempo</label> <select id="fFig" aria-label="Tempo: figura"><option value="16">Negra</option><option value="32">Blanca</option><option value="8">Corchea</option><option value="24">Negra con puntillo</option><option value="48">Blanca con puntillo</option></select><span class="eq" aria-hidden="true">=</span><input id="tempo" type="number" min="20" max="400" placeholder="85" inputmode="numeric" aria-label="Tempo: pulsos por minuto (sin indicar, 85)"></span>
           <button class="btn" type="button" id="setupOk" title="Aplica la armadura, el compás y el tempo y vuelve a la hoja (también con Enter en cualquiera de los campos)">Aceptar</button>
           <span class="fld"><label for="fNorm">Norma</label> <select id="fNorm" aria-label="Norma de transcripción"><option value="bana">BANA (Music Braille Code 2015)</option><option value="once">Manual Internacional de Musicografía Braille</option></select></span>
-          <span class="fld"><label for="fFormat">Forma</label> <select id="fFormat" aria-label="Forma de organización de la transcripción"><option value="bob">Compás sobre compás</option><option value="sbs">Sección por sección</option><option value="bbb">Compás por compás</option><option value="asis">Como está en la hoja</option></select><select id="fSec" aria-label="Compases por sección"><option value="2">2 compases</option><option value="4">4 compases</option><option value="8">8 compases</option></select><button class="btn" type="button" id="reflowBtn" title="Reescribe la hoja con la forma elegida (Ctrl+Z la deshace)">Reorganizar la hoja</button> <button class="btn" type="button" id="partsBtn" aria-haspopup="dialog" title="Agregar, quitar u ordenar los instrumentos (tecla I en la hoja)">Instrumentos…</button></span>
+          <span class="fld"><label for="fFormat">Forma</label> <select id="fFormat" aria-label="Forma de organización de la transcripción"><option value="bob">Compás sobre compás</option><option value="sbs">Sección por sección</option><option value="bbb">Compás por compás</option><option value="asis">Como está en la hoja</option></select><select id="fSec" aria-label="Compases por sección"><option value="2">2 compases</option><option value="4">4 compases</option><option value="8">8 compases</option></select><button class="btn" type="button" id="reflowBtn" title="Reescribe la hoja con la forma elegida (Ctrl+Z la deshace)">Reorganizar la hoja</button> <button class="btn" type="button" id="partsBtn" aria-haspopup="dialog" title="Agregar, quitar u ordenar los instrumentos (Ctrl+Mayús+I)">Instrumentos…</button></span>
           <p class="setup-note" id="setupNote"></p>
         </div>
         <div class="io-msg" id="ioMsg" role="status" hidden></div>
@@ -713,6 +742,10 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>Cuartos de tono (6.3): punto 4 delante del sostenido o del bemol para un cuarto de tono, y puntos 4-5-6 para tres cuartos. Al exportar a LilyPond se escribe la nota más cercana con la indicación «¼ de tono» encima; el MusicXML los conserva exactos.</li>
         <li>El punto 6 delante de una alteración indica que está impresa encima o debajo de la nota, como en los adornos (6.1); no cambia la altura de la nota.</li>
       </ul>
+      <h4>Tamaño y contraste (menú Ver)</h4>
+      <ul>
+        <li>Ver › Tamaño en pantalla agranda toda la aplicación: hoja, tinta, menús y cuadros (125, 150 o 200 por ciento). Ver › Colores y contraste ofrece fondo claro, fondo oscuro y dos modos de alto contraste. Lo elegido se recuerda la próxima vez y no cambia los archivos.</li>
+      </ul>
       <h4>Uso con el ratón</h4>
       <ul>
         <li>Todo se puede hacer con el ratón. Haz clic en la hoja braille para poner el cursor, arrastra para seleccionar celdas, o haz clic en una nota de la tinta para ir a su celda.</li>
@@ -774,9 +807,9 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>La guitarra eléctrica se escribe con los mismos signos que la guitarra clásica. El Manual y el BANA no tienen signos para el estirado de cuerda (bend), el apagado con la palma o el tapping: se indican con un texto, desde Formato › Insertar en la partitura › Texto de sistema.</li>
         <li>La plantilla de guitarra elige el sonido de guitarra, que suena una octava más grave de lo escrito.</li>
       </ul>
-      <h4>Instrumentos de la partitura (Formato › Instrumentos, tecla I)</h4>
+      <h4>Instrumentos de la partitura (Formato › Instrumentos, Ctrl + Mayús + I)</h4>
       <ul>
-        <li>En la hoja, la tecla <kbd>I</kbd> abre el cuadro de instrumentos; con el ratón, el botón <b>Instrumentos…</b>, junto a «Reorganizar la hoja». La lista muestra los que tiene la partitura en su orden; <b>Quitar</b> (o <kbd>Supr</kbd> en la lista) elimina el elegido con su música, y <b>Subir</b> y <b>Bajar</b> cambian su lugar.</li>
+        <li><kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>I</kbd> abre el cuadro de instrumentos; con el ratón, el botón <b>Instrumentos…</b>, junto a «Reorganizar la hoja». La lista muestra los que tiene la partitura en su orden; <b>Quitar</b> (o <kbd>Supr</kbd> en la lista) elimina el elegido con su música, y <b>Subir</b> y <b>Bajar</b> cambian su lugar.</li>
         <li>Para agregar, elige el instrumento y pulsa <b>Agregar</b> (o <kbd>Enter</kbd>): queda debajo del que está elegido en la lista. En los compases ya escritos, la parte nueva lleva silencios. El piano, el órgano y el arpa se agregan y se quitan enteros.</li>
         <li>Si la hoja era una melodía sin signo de parte, el cuadro pregunta de qué instrumento es la música que ya está escrita. Un segundo instrumento igual lleva un 2 en la abreviatura (fl2).</li>
         <li>Nada cambia hasta pulsar Aceptar, y <kbd>Ctrl</kbd> + <kbd>Z</kbd> lo deshace.</li>
@@ -865,7 +898,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <tr><td>Alt + O</td><td>Menú Formato: instrumentos, datos de la obra (título, compositor…), lo que se inserta en la música (letra, guía de ensayo, análisis armónico, bajo cifrado…), forma de la transcripción y papel</td></tr>
         <tr><td>Ctrl + Mayús + R (o P)</td><td>Escuchar o detener</td></tr>
         <tr><td>Ctrl + Mayús + F y una letra</td><td>Con el cursor en una nota: escribe debajo la digitación de la mano derecha de la guitarra (p, i, m, a, c; x = ch). Retroceso la borra</td></tr>
-        <tr><td>I (en la hoja)</td><td>Instrumentos de la partitura: agregar, quitar y cambiar el orden</td></tr>
+        <tr><td>Ctrl + Mayús + I</td><td>Instrumentos de la partitura: agregar, quitar y cambiar el orden</td></tr>
         <tr><td>Ctrl + Mayús + E</td><td>Escribir en braille la armadura, el compás y el tempo (Enter los aplica, Escape cancela)</td></tr>
         <tr><td>Ctrl + Mayús + M</td><td>Activar o desactivar el metrónomo (también durante la reproducción)</td></tr>
         <tr><td>Alt + R</td><td>Menú Reproducción: escuchar, tempo, instrumento, metrónomo y cuenta de inicio</td></tr>
@@ -3760,7 +3793,6 @@ const sheetKeyDown=e=>{
   const d=DOTKEYS[e.code];
   if(d){ e.preventDefault(); if(e.repeat) return; pressed.add(e.code); chord|=1<<(d-1); keyBtn(d).classList.add('down'); updateLive(); return; }
   switch(e.code){
-    case 'KeyI': if(!e.shiftKey){ e.preventDefault(); if(!e.repeat) openParts(); } break;   // desde la línea braille llega sin código de tecla y se escribe como celda
     case 'Space': e.preventDefault(); if(!e.repeat && pressed.size===0) insert([SPACE]); break;
     case 'Enter': case 'NumpadEnter': e.preventDefault(); if(e.shiftKey) insert([NL]); else enterNextPart(); break;
     case 'Backspace': e.preventDefault(); backspace(); break;
@@ -4322,7 +4354,7 @@ const TEMPLATES=[
   {n:'Trío con piano', parts:['i:vn','i:vc','rh','lh']},
   {n:'Cuarteto de cuerdas', parts:['i:v1','i:v2','i:vl','i:vc']},
   {n:'Quinteto de viento', parts:['i:fl','i:o','i:cl','i:hn','i:b']},
-  {n:'Banda', parts:['i:v','i:egt','i:bgt','i:hh','i:sdr','i:bdr'], tip:'La letra se agrega con Formato › Insertar en la partitura › Letra. Con la tecla I puedes agregar o quitar instrumentos.'},
+  {n:'Banda', parts:['i:v','i:egt','i:bgt','i:hh','i:sdr','i:bdr'], tip:'La letra se agrega con Formato › Insertar en la partitura › Letra. Con Ctrl+Mayús+I puedes agregar o quitar instrumentos.'},
   // Coro
   {n:'Coro SATB', parts:['i:s','i:a','i:t','i:b'], tip:'La letra se agrega con Formato › Insertar en la partitura › Letra.'},
   {n:'Coro SATB y piano', parts:['i:s','i:a','i:t','i:b','rh','lh'], tip:'La letra se agrega con Formato › Insertar en la partitura › Letra.'},
@@ -5134,8 +5166,10 @@ function setCheck(cmd,on){ const b=document.querySelector(`[data-cmd="${cmd}"]`)
 function syncPlayMenu(){ const l=document.getElementById('playLbl'); if(l) l.textContent = playing ? 'Detener' : 'Escuchar'; }
 
 // Preferencias de Ver
-let view={caps:true, empty:true, ref:false, perkins:true, theme:'auto'};
+const ZOOMS=[100,125,150,200];
+let view={caps:true, empty:true, ref:false, perkins:true, theme:'auto', zoom:100};
 try{ Object.assign(view, JSON.parse(localStorage.getItem(STORE+'-view')||'{}')); }catch(e){}
+if(!ZOOMS.includes(view.zoom)) view.zoom=100;
 view.ref=false;   // el cuadro de signos empieza oculto; se abre con F9 (como las paletas de MuseScore)
 function saveView(){ try{ localStorage.setItem(STORE+'-view',JSON.stringify(view)); }catch(e){} }
 function applyView(){
@@ -5147,10 +5181,17 @@ function applyView(){
   setCheck('vMeta',$('#metaBox').open); setCheck('vSound',soundNav); syncMetroMenu();
   setCheck('brlUni',brlTable==='uni'); setCheck('brlNA',brlTable==='na'); setCheck('brlES',brlTable==='es'); setCheck('brlInNA',brlIn==='na'); setCheck('brlInES',brlIn==='es');
   setCheck('rdName',readMode==='name'); setCheck('rdDots',readMode==='dots'); setCheck('rdBoth',readMode==='both'); setCheck('rdSound',readMode==='sound');
-  setCheck('thAuto',view.theme==='auto'); setCheck('thLight',view.theme==='light'); setCheck('thDark',view.theme==='dark');
+  setCheck('thAuto',view.theme==='auto'); setCheck('thLight',view.theme==='light'); setCheck('thDark',view.theme==='dark'); setCheck('thHcD',view.theme==='hcd'); setCheck('thHcL',view.theme==='hcl');
+  for(const z of ZOOMS) setCheck('zm'+z,view.zoom===z); applyZoom();
 }
 function toggleView(k,on,off){ view[k]=!view[k]; saveView(); applyView(); announce(view[k]?on:off); }
-function setTheme(t){ view.theme=t; saveView(); applyView(); announce({auto:'Colores del sistema',light:'Fondo claro',dark:'Fondo oscuro'}[t]); }
+function setTheme(t){ view.theme=t; saveView(); applyView(); announce({auto:'Colores del sistema',light:'Fondo claro',dark:'Fondo oscuro',hcd:'Alto contraste, fondo negro',hcl:'Alto contraste, fondo blanco'}[t]); }
+// Tamaño en pantalla: agranda toda la aplicación. Con menos lugar, el cuadro de signos pasa debajo de la hoja, como en una pantalla angosta
+function applyZoom(){ const r=document.documentElement, z=(view.zoom||100)/100, w=window.innerWidth/z;
+  r.style.setProperty('--z',z); r.style.zoom=z===1?'':z;
+  for(const [c,n] of [['n980',980],['n620',620],['n520',520]]) r.classList.toggle(c, z!==1 && w<=n); }
+function setZoom(z){ view.zoom=z; saveView(); applyView(); renderInk(); announce(`Tamaño en pantalla: ${z} por ciento`); }
+window.addEventListener('resize',()=>{ if(view.zoom!==100) applyZoom(); });
 function toggleSound(){ soundNav=!soundNav; try{ localStorage.setItem(STORE+'-sound', soundNav?'1':'0'); }catch(_){} if(!soundNav){ pvNodes.forEach(n=>{ try{ n.stop(); }catch(_){} }); pvNodes=[]; } applyView(); announce(soundNav?'Sonido al desplazarse activado':'Sonido al desplazarse desactivado'); }
 $('#metaBox').addEventListener('toggle',()=>setCheck('vMeta',$('#metaBox').open));
 
@@ -5211,7 +5252,8 @@ const COMMANDS={
   vRef:[()=>{ const inRef=document.activeElement && document.activeElement.closest && document.activeElement.closest('#ref'); toggleView('ref','Cuadro de signos visible','Cuadro de signos oculto'); if(!view.ref && inRef) sheetEl.focus(); },0],
   vPerkins:[()=>toggleView('perkins','Teclado Perkins visible','Teclado Perkins oculto'),0],
   goSheet:[()=>{ sheetEl.focus(); announce('Hoja de trabajo'); },1], goRef:[goRef,1],
-  thAuto:[()=>setTheme('auto'),0], thLight:[()=>setTheme('light'),0], thDark:[()=>setTheme('dark'),0],
+  thAuto:[()=>setTheme('auto'),0], thLight:[()=>setTheme('light'),0], thDark:[()=>setTheme('dark'),0], thHcD:[()=>setTheme('hcd'),0], thHcL:[()=>setTheme('hcl'),0],
+  zm100:[()=>setZoom(100),0], zm125:[()=>setZoom(125),0], zm150:[()=>setZoom(150),0], zm200:[()=>setZoom(200),0],
   play:[()=>{ $('#playBtn').click(); announce(playing?'Reproduciendo':'Reproducción detenida'); },0],
   tempo:[()=>{ const t=$('#tempo'); t.focus(); t.select(); },1], metro:[()=>setMetro(!metroOn),0], cnt0:[()=>setCountIn(0),0], cnt1:[()=>setCountIn(1),0], cnt2:[()=>setCountIn(2),0],
   vSound:[toggleSound,0],
@@ -5283,6 +5325,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='F9' && !e.ctrlKey && !e.altKey && !e.metaKey){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) toggleRefKey(); return; }
   if(e.key==='F7' && !e.ctrlKey && !e.altKey){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) gotoWarn(e.shiftKey?-1:1); return; }
   if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyO'){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) $('#openAny').click(); return; }  // atajo anterior: abre el mismo cuadro
+  if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyI'){ e.preventDefault(); e.stopPropagation(); rememberFocus(); closeMenus(); if(!e.repeat) openParts(); return; }   // la I sola es la corchea la (2-4) en la línea braille
   if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyS'){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) saveBmn(true); return; }
   if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyG'){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) exportLy(); return; }
   if((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey){
@@ -5927,7 +5970,7 @@ $('#dlgExit').addEventListener('close',async()=>{
 Object.assign(COMMANDS,{ quit:[exitApp,1] });
 Object.assign(COMMANDS,{ openAny:[()=>$('#openAny').click(),0], saveBmn:[()=>saveBmn(false),0], saveBmnAs:[()=>saveBmn(true),0] });
 
-// ===================== Formato › Instrumentos (tecla I): agregar, quitar y ordenar las partes =====================
+// ===================== Formato › Instrumentos (Ctrl+Mayús+I): agregar, quitar y ordenar las partes =====================
 // La hoja se trata por paralelas: cada una es una lista de grupos de líneas, un grupo por parte. La letra va antes de su música;
 // el análisis y la digitación de la mano derecha, después. Una parte nueva lleva silencios en los compases ya escritos.
 const pidBase=id=>id.replace('^','');
