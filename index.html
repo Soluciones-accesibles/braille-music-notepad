@@ -307,13 +307,18 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="recover"><span class="chk"></span>Recuperar la hoja anterior</button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBmn" aria-keyshortcuts="Control+S"><span class="chk"></span>Guardar trabajo (.bmn)<span class="sc">Ctrl+S</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBmnAs" aria-keyshortcuts="Control+Shift+S"><span class="chk"></span>Guardar trabajo como…<span class="sc">Ctrl+Mayús+S</span></button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="export" aria-keyshortcuts="Control+G"><span class="chk"></span>Exportar MusicXML…<span class="sc">Ctrl+G</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBrf"><span class="chk"></span>Guardar para imprimir en braille (.brf)…</button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBra"><span class="chk"></span>Guardar en braille español (.bra)…</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveUni"><span class="chk"></span>Exportar a texto braille Unicode (.txt)…</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="exportLy" aria-keyshortcuts="Control+Shift+G"><span class="chk"></span>Exportar a LilyPond (.ly)…<span class="sc">Ctrl+Mayús+G</span></button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="exportMidi"><span class="chk"></span>Exportar a MIDI (.mid)…</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="exportMp3"><span class="chk"></span>Exportar a audio MP3…</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveUni"><span class="chk"></span>Guardar como texto braille Unicode (.txt)…</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnExp"><span class="chk"></span>Exportar<span class="sc" aria-hidden="true">▸</span></button>
+            <ul class="menu sub" role="menu" id="mnExp" aria-label="Exportar" hidden>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="export" aria-keyshortcuts="Control+G"><span class="chk"></span>MusicXML (.musicxml)…<span class="sc">Ctrl+G</span></button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="exportPdf"><span class="chk"></span>PDF (partitura en tinta)…</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="exportMidi"><span class="chk"></span>MIDI (.mid)…</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="exportMp3"><span class="chk"></span>Audio MP3…</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="exportLy" aria-keyshortcuts="Control+Shift+G"><span class="chk"></span>LilyPond (.ly)…<span class="sc">Ctrl+Mayús+G</span></button></li>
+            </ul>
+          </li>
           <li role="separator"></li>
           <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnEx"><span class="chk"></span>Ejemplos<span class="sc" aria-hidden="true">▸</span></button>
             <ul class="menu sub" role="menu" id="mnEx" aria-label="Ejemplos" hidden>
@@ -718,9 +723,10 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>Si el archivo es un volumen con varias obras o movimientos (por ejemplo, un tomo de sonatas), el cuadro muestra la lista de movimientos para elegir cuál abrir. Las indicaciones de tempo que siguen la numeración de compases (un Grave que vuelve dentro del mismo movimiento) no se separan. Las notas al pie, las notas críticas, los apéndices y el índice del volumen no se leen como música; las notas al pie pasan a «Otros datos».</li>
         <li>La app lee los signos habituales de las ediciones de la ONCE: números de compás entre signos 2-3-5-6 (=#16=), prefijo de música 6-3 alrededor de las expresiones y de los signos del editor, trinos, semitrinos, grupetos, apoyaturas, arpegios, segno braille (3-4-6 + letra; 5 · 3-4-6 + letra + número de compases para repetir el pasaje), signos de mano dentro del compás (cruce de manos) y hasta cuatro voces por compás. Si un número de compás escrito no coincide con la cuenta, la app avisa una vez y sigue la numeración del transcriptor.</li>
         <li>MusicXML: los archivos .musicxml, .xml o .mxl se transcriben a braille al abrirlos. Revisa la transcripción antes de usarla en clase.</li>
-        <li>Archivo › Exportar MusicXML guarda la partitura para abrirla en MuseScore o Sao Mai Braille.</li>
-        <li>Archivo › Exportar a LilyPond guarda un archivo .ly (dentro de un .zip). Es texto con las instrucciones de LilyPond: notas en español, octavas relativas y un compás por línea con su número. Con LilyPond instalado, la orden <b>lilypond nombre.ly</b> crea el PDF y un archivo MIDI. Funciona desde la versión 2.20. Edición › Copiar como LilyPond copia el mismo código.</li>
-        <li>Archivo › Exportar a texto braille Unicode guarda un archivo .txt con la transcripción completa en braille Unicode, con la forma y el tamaño de papel elegidos (las páginas se separan con una línea vacía). Se abre con el Bloc de notas o Word y se lee en la línea braille, y sirve para pegar la música en un correo o un documento.</li>
+        <li>Archivo › Exportar › MusicXML guarda la partitura para abrirla en MuseScore o Sao Mai Braille.</li>
+        <li>Archivo › Exportar › PDF guarda la partitura en tinta en hojas A4, con el título, los nombres y el número de página, para imprimirla o enviarla a quien lee tinta. Necesita conexión a internet.</li>
+        <li>Archivo › Exportar › LilyPond guarda un archivo .ly (dentro de un .zip). Es texto con las instrucciones de LilyPond: notas en español, octavas relativas y un compás por línea con su número. Con LilyPond instalado, la orden <b>lilypond nombre.ly</b> crea el PDF y un archivo MIDI. Funciona desde la versión 2.20. Edición › Copiar como LilyPond copia el mismo código.</li>
+        <li>Archivo › Guardar como texto braille Unicode guarda un archivo .txt con la transcripción completa en braille Unicode, con la forma y el tamaño de papel elegidos (las páginas se separan con una línea vacía). Se abre con el Bloc de notas o Word y se lee en la línea braille, y sirve para pegar la música en un correo o un documento.</li>
         <li>La hoja se guarda sola en este navegador.</li>
         <li>Archivo › Salir cierra el programa. Si la hoja tiene cambios que no se guardaron como trabajo (.bmn), antes pregunta si quieres guardarlos. Si el navegador no deja que la página se cierre sola, la app indica cómo salir: <kbd>Ctrl</kbd> + <kbd>W</kbd> cierra la pestaña y <kbd>Alt</kbd> + <kbd>F4</kbd> la ventana.</li>
       </ul>
@@ -952,7 +958,7 @@ function partInfo(id){
 }
 const tupQ = n => n===2?3 : n===4?3 : n===3?2 : 2**Math.floor(Math.log2(n));
 
-function parse(cells,opts){
+function parse(cells,opts){ figDocFor=null;
   opts=opts||{};
   const T=[], E=[], PX={lyr:[],harm:[],rhf:[],guitar:false,shead:[]};
   // Armadura y compás iniciales: vienen de sus campos; sin indicar, sin alteraciones y 4/4
@@ -1092,7 +1098,7 @@ function parse(cells,opts){
       }
     }
     // Bajo cifrado después de la nota (Manual Internacional 12-ae; MBC 2015, 30.2)
-    if(c===NUM && last && last.type==='note' && pend.length===0 && i>0 && cells[i-1]!==SPACE && cells[i-1]!==NL && isFigStart(nx)){
+    if(c===NUM && last && last.type==='note' && pend.length===0 && i>0 && cells[i-1]!==SPACE && cells[i-1]!==NL && isFigStart(nx) && !figIsChord(cells,i,st.clef)){
       const F=readFigs(cells,i,n);
       if(F.cols.length){ (last.figs=last.figs||[]).push(...F.cols); tok(i,F.end,'figs',`Bajo cifrado: ${F.cols.map(x=>x.join(' sobre ')).join('; ')}`,['cifrado',F.cols.map(x=>x.join('/')).join(' ')]); i=F.end; continue; }
     }
@@ -2062,7 +2068,23 @@ function lenAbc(u){ let num=Math.round(u*4), den=4; const g=(a,b)=>b?g(b,a%b):a;
 // Indicación metronómica: figura en unidades (negra = 16) y pulsos por minuto
 const METRO_FIG={16:{n:'negra',s:'♩',abc:'1/4',ly:'4',xml:'quarter',dot:false},32:{n:'blanca',s:'𝅗𝅥',abc:'1/2',ly:'2',xml:'half',dot:false},8:{n:'corchea',s:'♪',abc:'1/8',ly:'8',xml:'eighth',dot:false},
   24:{n:'negra con puntillo',s:'♩.',abc:'3/8',ly:'4.',xml:'quarter',dot:true},48:{n:'blanca con puntillo',s:'𝅗𝅥.',abc:'3/4',ly:'2.',xml:'half',dot:true}};
-function buildAbc(P,title,meta){
+// Reparte los compases en sistemas según lo que ocupan sus notas (en unidades de 1/64): el reparto automático del motor de partitura
+// descoloca las segundas voces cuando un compás lleva superposiciones (&)
+function systemBreaks(parts,room){
+  const n=Math.max(...parts.map(p=>p.measures.length)), out=[0]; let acc=0;
+  for(let k=0;k<n;k++){
+    const at=new Map(); let end=0;
+    for(const p of parts){ const m=p.measures[k]; if(!m) continue;
+      for(const e of m.evs){ if(e.type!=='note'&&e.type!=='rest') continue; const x=Math.round((e.mpos||0)*100)/100;
+        at.set(x,Math.max(at.get(x)||0,(e.notes&&e.notes.some(q=>q.acc!=null)?8:0)+(e.grace?12:0))); end=Math.max(end,x+evUnits(e)); } }
+    const xs=[...at.keys()].sort((a,b)=>a-b); let w=22;
+    xs.forEach((x,q)=>{ const gap=(q+1<xs.length?xs[q+1]:end)-x; w+=15+7*Math.max(0,Math.log2(Math.max(1,gap)/4))+at.get(x); });
+    if(k>out[out.length-1] && (acc+w>room || k-out[out.length-1]>=6)){ out.push(k); acc=0; }
+    acc+=w;
+  }
+  out.push(n); return out;
+}
+function buildAbc(P,title,meta,room){
   const h=P.header, parts=P.parts&&P.parts.length?P.parts:[{id:'main',clef0:h.clef,measures:P.measures}], multi=parts.length>1;
   // Encabezado de la obra: título, subtítulo, autores y tempo (el copyright va al pie, fuera del pentagrama)
   const cl=s=>String(s).replace(/[\r\n]+/g,' ').replace(/"/g,"'").trim(), md=meta||{};
@@ -2160,12 +2182,13 @@ function buildAbc(P,title,meta){
   };
   // Sistemas de 4 compases; en varias partes, cada sistema lleva una línea por voz
   const PS=parts.map(p=>({curKey:h.key, curClef:p.clef0||h.clef, s1:{slur:false}}));
-  const nSys=Math.ceil(Math.max(...parts.map(p=>p.measures.length))/4);
+  const brk=room ? systemBreaks(parts,room-(multi?165:55)) : null;
+  const nSys=brk ? brk.length-1 : Math.ceil(Math.max(...parts.map(p=>p.measures.length))/4);
   for(let sy=0; sy<nSys; sy++){
     parts.forEach((p,k)=>{
       ({curKey, curClef, s1}=PS[k]);
       if(multi) out+=`[V:${k+1}] `;
-      const ms=p.measures.slice(sy*4, sy*4+4);
+      const ms=brk ? p.measures.slice(brk[sy],brk[sy+1]) : p.measures.slice(sy*4, sy*4+4);
       if(!ms.length && multi) out+='x64 |';
       ms.forEach(m=>emitMeasure(m));
       if(sy===nSys-1 && s1.slur){ out+=')'; s1.slur=false; }
@@ -3483,18 +3506,17 @@ function update(){
 }
 
 function renderInk(){
-  abcData=buildAbc(P,title,metaX());
+  const w=inkEl.clientWidth||700, scale=w<520?0.78:1, staffW=Math.max(240,(w-20)/scale);
+  abcData=buildAbc(P,title,metaX(),staffW);
   // Sin notas todavía: pentagrama vacío con la clave, la armadura y el compás vigentes (un compás invisible)
   const empty=!P.measures.length;
   if(empty){ const tm=P.header&&P.header.time, n=Number(tm&&tm[0]), d=Number(tm&&tm[1]);
     const len=(n>0&&d>0)?Math.round(n*64/d):64;
     abcData={abc:abcData.abc.replace(/\s*$/,'\n').replace(/^X:1\n/,'X:1\n%%stretchlast 1\n')+`x${len} |\n`, map:[]}; }
   if(!window.ABCJS){ inkEl.innerHTML='<p class="ink-msg">Cargando el motor de partitura…</p>'; return; }
-  const w=inkEl.clientWidth||700; const scale = w<520?0.78:1;
   try{
     const res=ABCJS.renderAbc(inkEl, abcData.abc, {
-      add_classes:true, staffwidth:Math.max(240,(w-20)/scale), scale,
-      wrap:{minSpacing:1.6,maxSpacing:2.7,preferredMeasuresPerLine:4},
+      add_classes:true, staffwidth:staffW, scale,
       paddingleft:0,paddingright:0,paddingtop:6,paddingbottom:6,
       foregroundColor:'currentColor', selectionColor:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#0F6378',
       clickListener:onInkClick
@@ -3506,13 +3528,13 @@ function renderInk(){
   highlightInk();
 }
 // Cabezas especiales en la tinta: el motor de partitura no las dibuja nota por nota, así que se cambian en el dibujo ya hecho
-function inkHeads(){
-  if(!visual||!abcData) return;
+function inkHeads(vis=visual,data=abcData){
+  if(!vis||!data) return;
   const NS='http://www.w3.org/2000/svg';
-  for(const m of abcData.map){
+  for(const m of data.map){
     const ev=m.ev; if(!ev || ev.type!=='note') continue;
     const kind=ev.harmA?'diamond':ev.head; if(!kind || kind==='slashEnd') continue;
-    let g; try{ g=visual.getElementFromChar(m.s).abselem.elemset[0]; }catch(e){ continue; } if(!g || !g.querySelectorAll) continue;
+    let g; try{ g=vis.getElementFromChar(m.s).abselem.elemset[0]; }catch(e){ continue; } if(!g || !g.querySelectorAll) continue;
     if(kind==='black'){ [...g.children].forEach(x=>{ const c=x.getAttribute('class')||''; if(/abcjs-stem|abcjs-flag/.test(c) || (x.tagName.toLowerCase()==='path' && !c)) x.style.display='none'; }); continue; }   // plica y corchete (el corchete no lleva clase)
     for(const hd of [...g.querySelectorAll('.abcjs-notehead')]){
       let bb; try{ bb=hd.getBBox(); }catch(e){ continue; }
@@ -4519,7 +4541,7 @@ $('#reflowBtn').addEventListener('click',()=>applyLayout());
 $('#fNorm').addEventListener('change',e=>{ norm=e.target.value==='once'?'once':'bana'; try{ localStorage.setItem(STORE+'-norm',norm); }catch(_){} update(); if($('#dlgDoc').open) renderDoc(); announce(norm==='once'?'Norma: Manual Internacional de Musicografía Braille':'Norma: BANA, Music Braille Code 2015'); });
 $('#docSave').addEventListener('click',()=>saveBrf());
 $('#docApply').addEventListener('click',()=>{ $('#dlgDoc').close(); setTimeout(()=>applyLayout(),0); });
-function copyAbc(){ if(!P.measures.length){ toast('La hoja no tiene compases'); return; } copyText((abcData||buildAbc(P,title,metaX())).abc,'ABC'); }
+function copyAbc(){ if(!P.measures.length){ toast('La hoja no tiene compases'); return; } copyText(buildAbc(P,title,metaX()).abc,'ABC'); }
 function copyLy(){ if(!P.measures.length){ toast('La hoja no tiene compases'); return; } copyText(toLilyPond(P,title,metaX(),tempoQ()),'Código LilyPond'); }
 function copyXml(){ if(!P.measures.length){ toast('La hoja no tiene compases'); return; } copyText(toMusicXML(P,title,metaX()),'MusicXML'); }
 // ---------- MusicXML ----------
@@ -5167,6 +5189,18 @@ function wordSignCells(text){
 // cifras en la parte baja de la celda, de abajo arriba; alteración antes de la cifra; alteración aislada seguida de 1-3; cifra barrada con 5-6
 const FIG_ACC={[B(146)]:'♯',[B(126)]:'♭',[B(16)]:'♮'};
 const isFigStart=x=>LOWER[x]!==undefined || FIG_ACC[x]!=null || x===B(3) || x===B(56) || x===B(34);
+// 3-4-5-6 después de la nota es también el intervalo de cuarta: «cuarta y sexta» (⠼⠴) se confunde con un cifrado «0». Es un acorde si todo
+// lo que sigue puede ser un intervalo, salvo en una hoja con bajo cifrado seguro (cifras que no son intervalos) o un 3 o un 9 en clave de fa
+const FIG_IV=new Set([B(25),B(35),B(356)]);
+function figRun(cs,i){ let k=i+1, all=true, six=false, num=false;
+  while(FIG_ACC[cs[k]]!=null || LOWER[cs[k]]!==undefined){ if(LOWER[cs[k]]!==undefined){ num=true; if(!FIG_IV.has(cs[k])) all=false; if(cs[k]===B(356)) six=true; } k++; }
+  return {chord:num && all, six}; }
+let figDocFor=null, figDocYes=false;
+function figIsChord(cs,i,clef){
+  const r=figRun(cs,i); if(!r.chord) return false;
+  if(figDocFor!==cs){ figDocFor=cs; figDocYes=cs.some((c,k)=>c===NUM && k>0 && ![SPACE,NL,B(345),B(2356)].includes(cs[k-1]) && LOWER[cs[k+1]]!==undefined && !figRun(cs,k).chord); }
+  return r.six || !(figDocYes || /bass/.test(clef||''));
+}
 function readFigs(cs,i,n){
   const cols=[]; let k=i;
   while(cs[k]===NUM && isFigStart(cs[k+1])){
@@ -5622,7 +5656,45 @@ async function exportMp3(){
   }
   const r=await saveBlobAs(safeName()+'.'+ext, blob); if(r) toast(ext==='mp3' ? savedMsg(r) : `Sin conexión para crear el MP3: ${savedMsg(r).replace('Se guardó','se guardó')}`);
 }
-Object.assign(COMMANDS,{ saveBra:[saveBra,0], saveUni:[saveUni,0], exportMidi:[exportMidi,0], exportMp3:[exportMp3,0] });
+// PDF: la partitura en tinta en hojas A4, dibujada fuera de la pantalla y pasada a PDF con jsPDF y svg2pdf (se cargan de internet la primera vez)
+let pdfBusy=false;
+async function exportPdf(){
+  if(pdfBusy) return;
+  if(!P || !P.measures.length){ ioMsg('La hoja no tiene compases que exportar.',true); return; }
+  const offline='No se pudo crear el PDF: hace falta conexión a internet. Conéctate y vuelve a intentarlo, o exporta a MusicXML y haz el PDF en MuseScore.';
+  if(!window.ABCJS){ ioMsg(offline,true); announce(offline); return; }
+  pdfBusy=true; announce('Preparando el PDF, espera un momento…');
+  const box=document.createElement('div'); box.setAttribute('aria-hidden','true');
+  box.style.cssText='position:absolute;left:-20000px;top:0;width:760px;background:#fff;color:#000';
+  try{
+    try{
+      if(!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      if(!window.svg2pdf) await loadScript('https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js');
+    }catch(e){ ioMsg(offline,true); announce(offline); return; }
+    document.body.appendChild(box);
+    const staff=740, data=buildAbc(P,title,metaX(),staff);
+    const res=ABCJS.renderAbc(box,data.abc,{ add_classes:true, oneSvgPerLine:true, staffwidth:staff,
+      paddingleft:0,paddingright:0,paddingtop:0,paddingbottom:0, foregroundColor:'#000000' });
+    inkHeads(res&&res[0],data);
+    const doc=new window.jspdf.jsPDF({orientation:'p',unit:'pt',format:'a4',compress:true}), W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=42, foot=30, gap=6;
+    doc.setProperties({title:title||'Partitura',author:meta.composer||'',creator:'Braille Music Notepad'});
+    let y=M, some=false;
+    for(const svg of box.querySelectorAll('svg')){
+      const vb=svg.viewBox&&svg.viewBox.baseVal, w=(vb&&vb.width)||parseFloat(svg.getAttribute('width')), h=(vb&&vb.height)||parseFloat(svg.getAttribute('height')); if(!w||!h) continue;
+      // las letras del PDF son las de la norma latina: los signos de alteración de los textos se escriben con b y #
+      svg.querySelectorAll('text,tspan').forEach(t=>{ for(const n of t.childNodes) if(n.nodeType===3) n.nodeValue=n.nodeValue.replace(/♭/g,'b').replace(/♯/g,'#').replace(/♮/g,'').replace(/[–—]/g,'-'); });
+      svg.querySelectorAll('*').forEach(x=>{ for(const a of ['fill','stroke']) if(x.getAttribute(a)==='currentColor') x.setAttribute(a,'#000000'); if(x.style.display==='none') x.remove(); });
+      const sc=Math.min((W-2*M)/w,(H-2*M-foot)/h), dh=h*sc;
+      if(y+dh>H-M-foot+1 && some){ doc.addPage(); y=M; some=false; }
+      await doc.svg(svg,{x:M,y,width:w*sc,height:dh}); y+=dh+gap; some=true;
+    }
+    const n=doc.getNumberOfPages(); doc.setFont('times','normal'); doc.setFontSize(9); doc.setTextColor(0);
+    for(let k=1;k<=n;k++){ doc.setPage(k); if(n>1) doc.text(String(k),W/2,H-M+10,{align:'center'}); if(k===1 && meta.copyright) doc.text(doc.splitTextToSize(String(meta.copyright),W-2*M).slice(0,2),W/2,H-M-14,{align:'center'}); }
+    const r=await saveBlobAs(safeName()+'.pdf', doc.output('blob')); if(r) toast(`${savedMsg(r)} (${n} ${n===1?'página':'páginas'})`);
+  }catch(e){ const m='No se pudo crear el PDF: '+(e.message||String(e)); ioMsg(esc(m),true); announce(m); }
+  finally{ box.remove(); pdfBusy=false; }
+}
+Object.assign(COMMANDS,{ exportPdf:[exportPdf,0], saveBra:[saveBra,0], saveUni:[saveUni,0], exportMidi:[exportMidi,0], exportMp3:[exportMp3,0] });
 
 
 // ===================== Formato propio .bmn (Braille Music Notepad) =====================

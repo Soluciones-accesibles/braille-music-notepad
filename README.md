@@ -6,7 +6,7 @@ Pensado para usarse con lectores de pantalla (NVDA, JAWS, Narrador) y líneas br
 
 Usar en línea: https://soluciones-accesibles.github.io/braille-music-notepad/ (la página es liviana y los sonidos se descargan cuando hacen falta).
 
-Usar sin conexión: descarga `braille-music-notepad-completo.html`, que trae los sonidos dentro, y ábrelo en Chrome o Edge. Es el mismo programa; ese archivo también sirve para compartirlo. (El dibujo de la partitura en tinta y la exportación a MP3 necesitan conexión a internet.)
+Usar sin conexión: descarga `braille-music-notepad-completo.html`, que trae los sonidos dentro, y ábrelo en Chrome o Edge. Es el mismo programa; ese archivo también sirve para compartirlo. (El dibujo de la partitura en tinta y las exportaciones a PDF y MP3 necesitan conexión a internet.)
 
 ## Qué hace
 
@@ -15,7 +15,7 @@ Usar sin conexión: descarga `braille-music-notepad-completo.html`, que trae los
 - **Revisión** de la escritura con avisos (F7 lleva al lugar de cada uno).
 - **Partitura en tinta** al momento, con letra, análisis armónico, bajo cifrado, guías de ensayo y textos.
 - **Reproducción** con piano, cuerdas, vientos, arpa, timbales y batería, con metrónomo y cuenta de inicio.
-- **Formatos:** trabajo propio `.bmn`; braille `.brf`, `.bra` y texto Unicode `.txt`; MusicXML, LilyPond, MIDI y MP3. Archivo › Abrir (Ctrl+O) abre `.bmn`, `.bra`, `.brf` y MusicXML desde un solo cuadro.
+- **Formatos:** trabajo propio `.bmn`; braille `.brf`, `.bra` y texto Unicode `.txt`; MusicXML, PDF de la partitura en tinta, LilyPond, MIDI y MP3 (Archivo › Exportar). Archivo › Abrir (Ctrl+O) abre `.bmn`, `.bra`, `.brf` y MusicXML desde un solo cuadro.
 - **Plantillas:** melodía, piano, voz y piano, guitarra, cuarteto de cuerdas, quinteto de viento, trío con piano, coro SATB y batería, con la primera paralela preparada.
 - **Formas de transcripción:** compás sobre compás, sección por sección, compás por compás; papel de 40 × 25 (línea braille) o 30 × 27 (A4).
 
