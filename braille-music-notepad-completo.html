@@ -380,9 +380,8 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       <li role="none"><button class="mb" role="menuitem" id="mbFormat" aria-haspopup="menu" aria-expanded="false" aria-controls="mnFormat" aria-keyshortcuts="Alt+O" tabindex="-1"><span>F<u>o</u>rmato</span></button>
         <ul class="menu" role="menu" id="mnFormat" aria-label="Formato" hidden>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="parts" aria-keyshortcuts="I"><span class="chk"></span>Instrumentos…<span class="sc">I</span></button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnIns"><span class="chk"></span>Insertar<span class="sc" aria-hidden="true">▸</span></button>
-            <ul class="menu sub" role="menu" id="mnIns" aria-label="Insertar" hidden>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insHdr" aria-keyshortcuts="Control+Shift+E"><span class="chk"></span>Armadura, compás y tempo (en braille)<span class="sc">Ctrl+Mayús+E</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnObra"><span class="chk"></span>Datos de la obra<span class="sc" aria-hidden="true">▸</span></button>
+            <ul class="menu sub" role="menu" id="mnObra" aria-label="Datos de la obra" hidden>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insTitle" aria-keyshortcuts="Control+Shift+D"><span class="chk"></span>Título…<span class="sc">Ctrl+Mayús+D</span></button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insSubtitle"><span class="chk"></span>Subtítulo…</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insComposer"><span class="chk"></span>Compositor…</button></li>
@@ -391,11 +390,15 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insTempo"><span class="chk"></span>Tempo o carácter…</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insCopyright"><span class="chk"></span>Copyright…</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insNotes"><span class="chk"></span>Otros datos…</button></li>
-              <li role="separator"></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insText"><span class="chk"></span>Texto de sistema…</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insShead"><span class="chk"></span>Encabezado de sección…</button></li>
-              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insReh"><span class="chk"></span>Guía de ensayo…</button></li>
+            </ul>
+          </li>
+          <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnIns"><span class="chk"></span>Insertar en la música<span class="sc" aria-hidden="true">▸</span></button>
+            <ul class="menu sub" role="menu" id="mnIns" aria-label="Insertar en la música" hidden>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insHdr" aria-keyshortcuts="Control+Shift+E"><span class="chk"></span>Armadura, compás y tempo (en braille)<span class="sc">Ctrl+Mayús+E</span></button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insLyr"><span class="chk"></span>Letra…</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insShead"><span class="chk"></span>Encabezado de sección…</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insText"><span class="chk"></span>Texto de sistema…</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insReh"><span class="chk"></span>Guía de ensayo…</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insHarm"><span class="chk"></span>Análisis armónico…</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insFigs"><span class="chk"></span>Bajo cifrado…</button></li>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insRhf" aria-keyshortcuts="Control+Shift+F"><span class="chk"></span>Digitación de la mano derecha (guitarra)<span class="sc">Ctrl+Mayús+F</span></button></li>
@@ -750,12 +753,12 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       </ul>
       <h4>Armadura, compás y tempo en braille</h4>
       <ul>
-        <li>Formato › Insertar › Armadura, compás y tempo (<kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>E</kbd>) abre una línea al principio de la hoja para escribirlos con el teclado braille, en el orden del encabezado musical: armadura (por ejemplo ⠩, o ⠼⠙⠣ para 4 bemoles), compás (⠼⠉⠲ para 3/4, ⠨⠉ compasillo) y, si quieres, la indicación metronómica (⠹⠶⠼⠓⠚ para negra = 80). <kbd>Enter</kbd> los pasa a los campos de la obra y quita la línea; <kbd>Escape</kbd> cancela. Las plantillas empiezan por aquí.</li>
+        <li>Formato › Insertar en la música › Armadura, compás y tempo (<kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>E</kbd>) abre una línea al principio de la hoja para escribirlos con el teclado braille, en el orden del encabezado musical: armadura (por ejemplo ⠩, o ⠼⠙⠣ para 4 bemoles), compás (⠼⠉⠲ para 3/4, ⠨⠉ compasillo) y, si quieres, la indicación metronómica (⠹⠶⠼⠓⠚ para negra = 80). <kbd>Enter</kbd> los pasa a los campos de la obra y quita la línea; <kbd>Escape</kbd> cancela. Las plantillas empiezan por aquí.</li>
       </ul>
       <h4>Cambios de tonalidad, compás y tempo</h4>
       <ul>
         <li><b>Dentro de la música</b> (MBC 2015, 6.5 y 7.1): la armadura o el compás nuevos se escriben en la línea, entre espacios, donde aparecen en tinta; la nota siguiente lleva signo de octava. En partituras de varias partes, en la línea de cada parte.</li>
-        <li><b>Sección nueva con otro tempo o carácter</b> (MBC 2015, 1.7): Formato › Insertar › Encabezado de sección. Escribe el texto (por ejemplo, Allegro); la app lo pone en una línea propia antes del compás del cursor (en varias partes, antes de la paralela). Después del punto puedes escribir en braille, separados por espacios, la indicación metronómica (⠹⠶⠼⠁⠃⠚) y la armadura y el compás (⠩⠼⠉⠲). Esos cambios valen para todas las partes; en la transcripción el encabezado sale centrado, en la tinta aparece sobre el pentagrama y al reproducir cambia el tempo.</li>
+        <li><b>Sección nueva con otro tempo o carácter</b> (MBC 2015, 1.7): Formato › Insertar en la música › Encabezado de sección. Escribe el texto (por ejemplo, Allegro); la app lo pone en una línea propia antes del compás del cursor (en varias partes, antes de la paralela). Después del punto puedes escribir en braille, separados por espacios, la indicación metronómica (⠹⠶⠼⠁⠃⠚) y la armadura y el compás (⠩⠼⠉⠲). Esos cambios valen para todas las partes; en la transcripción el encabezado sale centrado, en la tinta aparece sobre el pentagrama y al reproducir cambia el tempo.</li>
       </ul>
       <h4>Plantillas (Archivo › Crear desde plantilla)</h4>
       <ul>
@@ -763,7 +766,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>En «Instrumento y piano» se elige primero el instrumento (cuerdas, maderas o metales). La de órgano tiene tres partes: mano derecha, mano izquierda y pedales.</li>
         <li>El cursor queda tras el signo de la primera parte. Con <kbd>Enter</kbd> pasas a la parte siguiente y, desde la última, empieza la paralela del compás siguiente con todos los signos de parte.</li>
         <li>Las voces del coro usan los identificadores del BANA (S, A, T, B); el tenor va en clave de sol con 8 debajo y sus intervalos, como los del bajo, se leen hacia arriba. En un coro, «B» es el bajo; en otras obras es el fagot. Voz (V), guitarra (GTR), guitarra eléctrica (EGT), bajo eléctrico (BGT), saxofones (SSX, ASX, TSX y BSX) y violín solista (VN) no están en la tabla 29 del BANA: conviene explicarlos en la tabla de instrumentos.</li>
-        <li>La guitarra eléctrica se escribe con los mismos signos que la guitarra clásica. El Manual y el BANA no tienen signos para el estirado de cuerda (bend), el apagado con la palma o el tapping: se indican con un texto, desde Formato › Insertar › Texto de sistema.</li>
+        <li>La guitarra eléctrica se escribe con los mismos signos que la guitarra clásica. El Manual y el BANA no tienen signos para el estirado de cuerda (bend), el apagado con la palma o el tapping: se indican con un texto, desde Formato › Insertar en la música › Texto de sistema.</li>
         <li>La plantilla de guitarra elige el sonido de guitarra, que suena una octava más grave de lo escrito.</li>
       </ul>
       <h4>Instrumentos de la partitura (Formato › Instrumentos, tecla I)</h4>
@@ -784,7 +787,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       <ul>
         <li>El cuadro de signos tiene pestañas para los adornos y trémolos, la digitación (teclado y cuerdas, con cuerdas, posiciones y cejas de la guitarra) y, en Partes, el pedal del piano. Las claves, los intervalos, las barras y las repeticiones y saltos (barras de repetición, casillas, compás repetido, segno, coda, D.C., D.S., Fine) tienen cada uno su categoría.</li>
         <li>La categoría Cabezas de nota tiene las cabezas especiales (negra sin plica, en x, en rombo o triángulo, quasi-notas) y los armónicos artificial y natural. En la tinta se dibujan con su forma, y pasan a MusicXML y LilyPond.</li>
-        <li><b>Mano derecha de la guitarra, sin contar espacios:</b> con el cursor en la nota (o en el intervalo del acorde), pulsa <kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>F</kbd> (o Formato › Insertar › Digitación de la mano derecha) y luego la letra: <kbd>p</kbd>, <kbd>i</kbd>, <kbd>m</kbd>, <kbd>a</kbd>, <kbd>c</kbd>, o <kbd>x</kbd> para ch. La app la escribe en la línea de abajo, en la columna de la nota, y crea esa línea si no existe. <kbd>Retroceso</kbd> en lugar de la letra la borra. Al leer la nota se dice, por ejemplo, «Do negra, mano derecha i (índice)».</li>
+        <li><b>Mano derecha de la guitarra, sin contar espacios:</b> con el cursor en la nota (o en el intervalo del acorde), pulsa <kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>F</kbd> (o Formato › Insertar en la música › Digitación de la mano derecha) y luego la letra: <kbd>p</kbd>, <kbd>i</kbd>, <kbd>m</kbd>, <kbd>a</kbd>, <kbd>c</kbd>, o <kbd>x</kbd> para ch. La app la escribe en la línea de abajo, en la columna de la nota, y crea esa línea si no existe. <kbd>Retroceso</kbd> en lugar de la letra la borra. Al leer la nota se dice, por ejemplo, «Do negra, mano derecha i (índice)».</li>
         <li>La digitación de la mano derecha de la guitarra (p, i, m, a) se escribe en una línea aparte, debajo de la música y empezando con un espacio, cada letra bajo su nota.</li>
         <li>Todos estos signos pasan a la tinta y a MusicXML y LilyPond. Al reproducir, suenan los trémolos, el pedal sostiene las notas y se siguen los saltos.</li>
       </ul>
@@ -817,9 +820,9 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>Entrada: para que cada celda escrita en la línea entre tal cual, la tabla de entrada de NVDA debe ser de computadora, sin traducción. Con Lectura › «Entrada: braille de computadora norteamericano» (la opción de fábrica), elige en NVDA como tabla de entrada «English North American Braille Computer Code». Si NVDA tiene el complemento de entrada braille Unicode, también funciona sin cambiar nada.</li>
       </ul>
 
-      <h4>Formato › Insertar</h4>
+      <h4>Formato › Datos de la obra e Insertar en la música</h4>
       <ul>
-        <li>Título, subtítulo, compositor, autor de la letra, arreglo, tempo o carácter, copyright y otros datos: cada uno abre un cuadro; lo escrito va al encabezado de la obra y a las exportaciones. Déjelo vacío para quitarlo.</li>
+        <li>Título, subtítulo, compositor, autor de la letra, arreglo, tempo o carácter, copyright y otros datos: cada uno abre un cuadro; lo escrito va al encabezado de la obra y a las exportaciones. Déjalo vacío para quitarlo.</li>
         <li>Texto de sistema: se escribe en el cursor con el signo de palabra 3-4-5 (una o dos palabras sin espacios, cada una con su signo; un texto más largo entre signos de palabra y seguido de un espacio). Si a la nota siguiente le falta el signo de octava, se agrega.</li>
         <li>Guía de ensayo: entre signos de palabra, en una línea propia encima de la línea del cursor.</li>
         <li>Letra: en una línea propia con el prefijo de texto vocal 5-6·2-3, antes de la línea de música. Las sílabas se reparten solas; una ligadura entre notas indica que la sílaba sigue sonando.</li>
@@ -853,8 +856,8 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <tr><td>Ctrl + O</td><td>Abrir un archivo: trabajo (.bmn), partitura braille (.bra, .brf) o MusicXML</td></tr>
         <tr><td>Ctrl + S</td><td>Guardar el trabajo en el formato propio (.bmn). La primera vez pide el nombre y la carpeta; después guarda en el mismo archivo</td></tr>
         <tr><td>Ctrl + Mayús + S</td><td>Guardar el trabajo como: con otro nombre o en otra carpeta</td></tr>
-        <tr><td>Ctrl + Mayús + D</td><td>Insertar o cambiar el título (Formato › Insertar)</td></tr>
-        <tr><td>Alt + O</td><td>Menú Formato: Insertar título, compositor y demás datos, texto de sistema, guía de ensayo, letra, análisis armónico y bajo cifrado</td></tr>
+        <tr><td>Ctrl + Mayús + D</td><td>Escribir o cambiar el título (Formato › Datos de la obra)</td></tr>
+        <tr><td>Alt + O</td><td>Menú Formato: instrumentos, datos de la obra (título, compositor…), lo que se inserta en la música (letra, guía de ensayo, análisis armónico, bajo cifrado…), forma de la transcripción y papel</td></tr>
         <tr><td>Ctrl + Mayús + R (o P)</td><td>Escuchar o detener</td></tr>
         <tr><td>Ctrl + Mayús + F y una letra</td><td>Con el cursor en una nota: escribe debajo la digitación de la mano derecha de la guitarra (p, i, m, a, c; x = ch). Retroceso la borra</td></tr>
         <tr><td>I (en la hoja)</td><td>Instrumentos de la partitura: agregar, quitar y cambiar el orden</td></tr>
@@ -4307,17 +4310,17 @@ const TEMPLATES=[
   {n:'Órgano', parts:['rh','lh','ped'], sound:'piano'},
   {n:'Batería', parts:['i:hh','i:sdr','i:bdr']},
   // Con acompañamiento
-  {n:'Voz y piano', parts:['i:v','rh','lh'], tip:'La letra se agrega con Formato › Insertar › Letra.'},
-  {n:'Voz y guitarra', parts:['i:v','i:gtr'], tip:'La letra se agrega con Formato › Insertar › Letra.'},
+  {n:'Voz y piano', parts:['i:v','rh','lh'], tip:'La letra se agrega con Formato › Insertar en la música › Letra.'},
+  {n:'Voz y guitarra', parts:['i:v','i:gtr'], tip:'La letra se agrega con Formato › Insertar en la música › Letra.'},
   {n:'Instrumento y piano', ask:true, parts:['i:vn','rh','lh']},
   // Conjuntos
   {n:'Trío con piano', parts:['i:vn','i:vc','rh','lh']},
   {n:'Cuarteto de cuerdas', parts:['i:v1','i:v2','i:vl','i:vc']},
   {n:'Quinteto de viento', parts:['i:fl','i:o','i:cl','i:hn','i:b']},
-  {n:'Banda', parts:['i:v','i:egt','i:bgt','i:hh','i:sdr','i:bdr'], tip:'La letra se agrega con Formato › Insertar › Letra. Con la tecla I puedes agregar o quitar instrumentos.'},
+  {n:'Banda', parts:['i:v','i:egt','i:bgt','i:hh','i:sdr','i:bdr'], tip:'La letra se agrega con Formato › Insertar en la música › Letra. Con la tecla I puedes agregar o quitar instrumentos.'},
   // Coro
-  {n:'Coro SATB', parts:['i:s','i:a','i:t','i:b'], tip:'La letra se agrega con Formato › Insertar › Letra.'},
-  {n:'Coro SATB y piano', parts:['i:s','i:a','i:t','i:b','rh','lh'], tip:'La letra se agrega con Formato › Insertar › Letra.'},
+  {n:'Coro SATB', parts:['i:s','i:a','i:t','i:b'], tip:'La letra se agrega con Formato › Insertar en la música › Letra.'},
+  {n:'Coro SATB y piano', parts:['i:s','i:a','i:t','i:b','rh','lh'], tip:'La letra se agrega con Formato › Insertar en la música › Letra.'},
 ];
 function loadTemplate(k,solo){
   let T=TEMPLATES[k];
@@ -5602,14 +5605,14 @@ const INS={
   text:{t:'Insertar texto de sistema',l:'Texto (p. ej., a tempo, rit., poco a poco cresc.)',d:'Se escribe en el cursor con el signo de palabra 3-4-5: una o dos palabras van sin espacios, cada una con su signo; un texto más largo va entre signos de palabra y seguido de un espacio (Manual Internacional, 10-g y 10-h). Ponga el cursor antes de la nota a la que se refiere; esa nota lleva signo de octava.'},
   shead:{t:'Insertar encabezado de sección',l:'Texto del encabezado (p. ej., Allegro, Tempo di valse)',d:'Para una sección nueva con otro tempo o carácter (MBC 2015, 1.7). Se escribe en una línea propia antes del compás del cursor; después del punto podrás escribir en braille, separados por espacios, la indicación metronómica y la armadura y el compás nuevos. En la transcripción sale centrado, y sus cambios valen para todas las partes.'},
   reh:{t:'Insertar guía de ensayo',l:'Letra o número de ensayo (p. ej., A)',d:'Se escribe entre signos de palabra, en una línea propia encima de la línea del cursor (Manual Internacional, 20-e; MBC 2015, 24.2). Conviene que esa línea empiece en el compás de la guía.'},
-  lyr:{t:'Insertar letra',l:'Letra de la línea del cursor',d:'Se escribe en una línea propia, con el prefijo de texto vocal 5-6·2-3, antes de la línea de música (Manual Internacional, 16-b). Las sílabas se reparten solas entre las notas; si alguna palabra se separa distinto, escríbala con guiones (can-ción). Una ligadura entre notas indica que se canta una sola sílaba sobre ellas.',area:true},
+  lyr:{t:'Insertar letra',l:'Letra de la línea del cursor',d:'Se escribe en una línea propia, con el prefijo de texto vocal 5-6·2-3, antes de la línea de música (Manual Internacional, 16-b). Las sílabas se reparten solas entre las notas; si alguna palabra se separa distinto, escríbela con guiones (can-ción). Una ligadura entre notas indica que se canta una sola sílaba sobre ellas.',area:true},
   harm:{t:'Insertar análisis armónico',l:'Acorde (p. ej., I, V7, ii6/5, vii°7, V7/V, C:)',d:'Se escribe en una línea aparte debajo de la música, alineado con la nota del cursor (Manual Internacional, 12-cc; MBC 2015, 30.4). Mayúsculas y minúsculas como en el original; las cifras se escriben de abajo arriba.'},
   figs:{t:'Insertar bajo cifrado',l:'Cifras (columnas separadas por espacios; en cada columna, de arriba abajo con /; p. ej., 6/4 5/3, #6, b, 7\\)',d:'Se escriben en el cursor, después de la nota del bajo: cada columna con su signo de número y las cifras en la parte baja de la celda, de abajo arriba (Manual Internacional, 12-ae a 12-bg; MBC 2015, 30.2). # ♯, b ♭ y n ♮ son alteraciones; una barra invertida después de la cifra la tacha; un punto es una cifra omitida.'}
 };
 let insKind=null;
 function openIns(k){
   const I=INS[k]; insKind=k; const d=$('#dlgIns'), inp=$('#insIn'), ta=$('#insTa');
-  $('#insT').textContent=I.t; $('#insL').textContent=I.l; $('#insD').textContent=I.d||'Queda en el encabezado de la obra y en las exportaciones. Déjelo vacío para quitarlo.';
+  $('#insT').textContent=I.t; $('#insL').textContent=I.l; $('#insD').textContent=I.d||'Queda en el encabezado de la obra y en las exportaciones. Déjalo vacío para quitarlo.';
   const field=I.area?ta:inp; inp.hidden=!!I.area; ta.hidden=!I.area;
   field.value = I.meta ? $(I.meta).value : (k==='lyr' ? lyricsOfCaretLine() : '');
   openDialog(d); setTimeout(()=>{ field.focus(); field.select(); },0);
