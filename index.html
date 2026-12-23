@@ -1,4 +1,8 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#partsList option{padding:7px 9px;border-radius:4px;cursor:pointer}
+#partsList{min-height:15em}
+#hdrBar:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;background:var(--paper);font-size:.9rem}
+#hdrBar p{margin:0;flex:1 1 22em}
+</style></head><body>
 <title>Braille Music Notepad</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -126,7 +130,7 @@ select.btn{display:inline-block;width:auto;max-width:230px;background:var(--pape
 
 .ink-wrap{border-top:2px solid var(--line);padding:14px 20px 20px}
 .ink-wrap .sec-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap}
-#ink{color:var(--ink);min-height:120px;overflow-x:auto}
+#ink{color:var(--ink);min-height:120px;overflow-x:auto;max-width:100%}
 #ink svg{display:block;max-width:none}
 #ink .abcjs-title{font-family:var(--f-ui)}
 #ink .hl,#ink .hl *{fill:var(--accent)!important;color:var(--accent)}
@@ -491,7 +495,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
           <span class="fld"><label for="fFig">Tempo</label> <select id="fFig" aria-label="Tempo: figura"><option value="16">Negra</option><option value="32">Blanca</option><option value="8">Corchea</option><option value="24">Negra con puntillo</option><option value="48">Blanca con puntillo</option></select><span class="eq" aria-hidden="true">=</span><input id="tempo" type="number" min="20" max="400" placeholder="85" inputmode="numeric" aria-label="Tempo: pulsos por minuto (sin indicar, 85)"></span>
           <button class="btn" type="button" id="setupOk" title="Aplica la armadura, el compás y el tempo y vuelve a la hoja (también con Enter en cualquiera de los campos)">Aceptar</button>
           <span class="fld"><label for="fNorm">Norma</label> <select id="fNorm" aria-label="Norma de transcripción"><option value="bana">BANA (Music Braille Code 2015)</option><option value="once">Manual Internacional de Musicografía Braille</option></select></span>
-          <span class="fld"><label for="fFormat">Forma</label> <select id="fFormat" aria-label="Forma de organización de la transcripción"><option value="bob">Compás sobre compás</option><option value="sbs">Sección por sección</option><option value="bbb">Compás por compás</option><option value="asis">Como está en la hoja</option></select><select id="fSec" aria-label="Compases por sección"><option value="2">2 compases</option><option value="4">4 compases</option><option value="8">8 compases</option></select><button class="btn" type="button" id="reflowBtn" title="Reescribe la hoja con la forma elegida (Ctrl+Z la deshace)">Reorganizar la hoja</button></span>
+          <span class="fld"><label for="fFormat">Forma</label> <select id="fFormat" aria-label="Forma de organización de la transcripción"><option value="bob">Compás sobre compás</option><option value="sbs">Sección por sección</option><option value="bbb">Compás por compás</option><option value="asis">Como está en la hoja</option></select><select id="fSec" aria-label="Compases por sección"><option value="2">2 compases</option><option value="4">4 compases</option><option value="8">8 compases</option></select><button class="btn" type="button" id="reflowBtn" title="Reescribe la hoja con la forma elegida (Ctrl+Z la deshace)">Reorganizar la hoja</button> <button class="btn" type="button" id="partsBtn" aria-haspopup="dialog" title="Agregar, quitar u ordenar los instrumentos (tecla I en la hoja)">Instrumentos…</button></span>
           <p class="setup-note" id="setupNote"></p>
         </div>
         <div class="io-msg" id="ioMsg" role="status" hidden></div>
@@ -499,6 +503,10 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
           <div class="sec-row">
             <span class="sec-label">Braille</span>
             <span class="focus-hint" id="focusHint">Haz clic en la hoja para escribir</span>
+          </div>
+          <div id="hdrBar" role="group" aria-label="Encabezado musical" hidden>
+            <p><b>Encabezado musical.</b> Escribe en braille, en el renglón 1, la armadura, el compás y, si quieres, el tempo. También puedes elegirlos en los campos de arriba y pulsar Aceptar.</p>
+            <button class="btn primary" type="button" id="hdrOk" title="Enter">Aplicar encabezado</button> <button class="btn" type="button" id="hdrNo" title="Escape">Seguir sin encabezado</button>
           </div>
           <div id="sheet" tabindex="0" role="application" aria-roledescription="hoja de musicografía braille" aria-label="Hoja braille"></div>
           <textarea id="brlLine" tabindex="0" aria-label="Hoja braille" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" hidden></textarea>
@@ -597,7 +605,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
   <dialog id="dlgSolo" class="small" aria-labelledby="soloT">
     <form method="dialog">
       <div class="dlg-head"><h2 id="soloT">Instrumento y piano</h2></div>
-      <div class="dlg-body"><label class="fld">Instrumento <select id="soloSel"><optgroup label="Cuerdas"><option value="vn">Violín</option><option value="vl">Viola</option><option value="vc">Violonchelo</option><option value="db">Contrabajo</option></optgroup><optgroup label="Maderas"><option value="pc">Flautín</option><option value="fl">Flauta</option><option value="o">Oboe</option><option value="eh">Corno inglés</option><option value="cl">Clarinete</option><option value="bcl">Clarinete bajo</option><option value="b">Fagot</option></optgroup><optgroup label="Metales"><option value="hn">Trompa</option><option value="tp">Trompeta</option><option value="tb">Trombón</option><option value="tu">Tuba</option></optgroup></select></label></div>
+      <div class="dlg-body doc-opts"><label class="fld">Instrumento <select id="soloSel"><optgroup label="Cuerdas"><option value="vn">Violín</option><option value="vl">Viola</option><option value="vc">Violonchelo</option><option value="db">Contrabajo</option></optgroup><optgroup label="Maderas"><option value="pc">Flautín</option><option value="fl">Flauta</option><option value="o">Oboe</option><option value="eh">Corno inglés</option><option value="cl">Clarinete</option><option value="bcl">Clarinete bajo</option><option value="b">Fagot</option></optgroup><optgroup label="Metales"><option value="hn">Trompa</option><option value="tp">Trompeta</option><option value="tb">Trombón</option><option value="tu">Tuba</option></optgroup></select></label></div>
       <div class="dlg-actions"><button class="btn primary" value="yes">Crear</button><button class="btn" value="no" formnovalidate>Cancelar</button></div>
     </form>
   </dialog>
@@ -729,7 +737,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       </ul>
       <h4>Instrumentos de la partitura (Formato › Instrumentos, tecla I)</h4>
       <ul>
-        <li>En la hoja, la tecla <kbd>I</kbd> abre el cuadro de instrumentos. La lista muestra los que tiene la partitura en su orden; <b>Quitar</b> (o <kbd>Supr</kbd> en la lista) elimina el elegido con su música, y <b>Subir</b> y <b>Bajar</b> cambian su lugar.</li>
+        <li>En la hoja, la tecla <kbd>I</kbd> abre el cuadro de instrumentos; con el ratón, el botón <b>Instrumentos…</b>, junto a «Reorganizar la hoja». La lista muestra los que tiene la partitura en su orden; <b>Quitar</b> (o <kbd>Supr</kbd> en la lista) elimina el elegido con su música, y <b>Subir</b> y <b>Bajar</b> cambian su lugar.</li>
         <li>Para agregar, elige el instrumento y pulsa <b>Agregar</b> (o <kbd>Enter</kbd>): queda debajo del que está elegido en la lista. En los compases ya escritos, la parte nueva lleva silencios. El piano, el órgano y el arpa se agregan y se quitan enteros.</li>
         <li>Si la hoja era una melodía sin signo de parte, el cuadro pregunta de qué instrumento es la música que ya está escrita. Un segundo instrumento igual lleva un 2 en la abreviatura (fl2).</li>
         <li>Nada cambia hasta pulsar Aceptar, y <kbd>Ctrl</kbd> + <kbd>Z</kbd> lo deshace.</li>
@@ -3333,7 +3341,7 @@ function load(){
 function save(){ try{ localStorage.setItem(STORE,JSON.stringify({v:2,cells,caret,title,meta,setup:{key:setup.key,time:setup.time,fig:setup.fig,bpm:setup.bpm}})); }catch(e){} }
 
 function snapshot(){ history.push({cells:cells.slice(),caret,setup:{...setup}}); if(history.length>300) history.shift(); }
-function undo(){ const h=history.pop(); if(!h) return; cells=h.cells; caret=h.caret; if(h.setup){ setup={...h.setup}; syncSetupUI(); } update(); announce('Deshecho'); }
+function undo(){ const h=history.pop(); if(!h) return; hdrEdit=null; cells=h.cells; caret=h.caret; if(h.setup){ setup={...h.setup}; syncSetupUI(); } update(); announce('Deshecho'); }
 
 // ---------- Selección en la hoja: Mayús + flechas / Inicio / Fin, Ctrl + Mayús + Inicio / Fin, o con el ratón ----------
 // Con notas seleccionadas, las ligaduras y las articulaciones del cuadro de signos se ponen donde corresponden.
@@ -3543,7 +3551,7 @@ function computeMeasureWarnCells(){
 let inkTimer=null;
 function update(){
   P=parse(cells,{key:setup.key,time:setup.time,norm}); checkSimple(P); annotateAlters(P); computeMeasureWarnCells();
-  renderBraille(); updateChips(); updateStatus(); save();
+  renderBraille(); updateChips(); updateStatus(); save(); $('#hdrBar').hidden=!hdrEdit;
   clearTimeout(inkTimer); inkTimer=setTimeout(renderInk,90);
 }
 
@@ -4042,7 +4050,7 @@ $('#dlgBrl').addEventListener('close',()=>{
     info.title=mv.work||info.title||''; info.meta.subtitle=mv.tempo; if(comp && comp.split(' ').length<=5) info.meta.composer=comp; info.meta.tempo=mv.tempo.split('. ').pop(); }
   if(!info.cells.length){ ioMsg(`No se encontró música en ${esc(name)}. Revisa la tabla de caracteres.`,true); return; }
   snapshot();
-  const h=stripHeader(info.cells); bmnFile=null;
+  const h=stripHeader(info.cells); bmnFile=null; hdrEdit=null;
   cells=h.cells; caret=0;
   setup={...blankSetup(), key: info.key!=null ? info.key : (h.key!=null ? h.key : ((info.time||h.time)?0:null)), time: info.time||h.time||null};
   syncSetupUI();
@@ -4244,7 +4252,7 @@ function loadTemplate(k,solo){
   T.parts.forEach((id,j)=>{ const sg=partSignCells(id); if(j===0) cs.push(...loDigits(1),SPACE,...sg); else cs.push(NL,SPACE,SPACE,...sg); });
   // el cursor queda tras el signo de la primera parte
   const firstEnd = T.parts.length ? loDigits(1).length+1+partSignCells(T.parts[0]).length : 0;
-  cells=cs; bmnFile=null; caret=firstEnd; navOn=false; setup={...blankSetup()}; syncSetupUI(); setMeta('',{});
+  cells=cs; bmnFile=null; hdrEdit=null; caret=firstEnd; navOn=false; setup={...blankSetup()}; syncSetupUI(); setMeta('',{});
   if(T.parts.length>1){ layout.format='bob'; saveLayout(); syncLayoutUI(); }
   setSound(T.sound || (sound==='guitar' ? 'piano' : sound));
   update(); sheetEl.focus({preventScroll:true});
@@ -4253,8 +4261,8 @@ function loadTemplate(k,solo){
   hdrEdit.after=`Ahora escribe el primer compás`+(names?` de ${partInfo(T.parts[0]).name}; Enter pasa a la parte siguiente.`:'.')+(T.tip?' '+T.tip:'');
 }
 $('#dlgSolo').addEventListener('close',()=>{ if($('#dlgSolo').returnValue!=='yes') return; dlgReturn=sheetEl; loadTemplate(TEMPLATES.findIndex(t=>t.ask),'i:'+$('#soloSel').value); });
-function loadExample(k){ const ex=EXAMPLES[k]; $('#ioMsg').hidden=true; snapshot(); bmnFile=null; const h=stripHeader(ex.cells); cells=h.cells.slice(); caret=cells.length; setup={...blankSetup(), key:h.key??0, time:h.time, bpm:ex.bpm||null}; syncSetupUI(); setMeta(ex.title,ex.meta); update(); sheetEl.focus({preventScroll:true}); announce('Ejemplo cargado: '+ex.title); }
-function newSheet(){ snapshot(); bmnFile=null; cells=[]; caret=0; setup=blankSetup(); syncSetupUI(); setMeta('',{}); update(); sheetEl.focus(); announce('Hoja nueva'); }
+function loadExample(k){ const ex=EXAMPLES[k]; $('#ioMsg').hidden=true; snapshot(); bmnFile=null; hdrEdit=null; const h=stripHeader(ex.cells); cells=h.cells.slice(); caret=cells.length; setup={...blankSetup(), key:h.key??0, time:h.time, bpm:ex.bpm||null}; syncSetupUI(); setMeta(ex.title,ex.meta); update(); sheetEl.focus({preventScroll:true}); announce('Ejemplo cargado: '+ex.title); }
+function newSheet(){ snapshot(); bmnFile=null; hdrEdit=null; cells=[]; caret=0; setup=blankSetup(); syncSetupUI(); setMeta('',{}); update(); sheetEl.focus(); announce('Hoja nueva'); }
 let toastT=null;
 function toast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true,2200); announce(t); }
 async function copyText(txt,what){
@@ -4613,7 +4621,7 @@ $('#importFile').addEventListener('change',async e=>{
     const buf=await f.arrayBuffer(); const u8=new Uint8Array(buf);
     const text = (u8[0]===0x50 && u8[1]===0x4B) ? await unzipMusicXML(buf) : new TextDecoder().decode(u8);
     const r=fromMusicXML(text);
-    snapshot(); bmnFile=null; const h=stripHeader(r.cells); cells=h.cells; caret=cells.length;
+    snapshot(); bmnFile=null; hdrEdit=null; const h=stripHeader(r.cells); cells=h.cells; caret=cells.length;
     setup={...blankSetup(), key:h.key??0, time:h.time, fig:r.tempo?r.tempo.fig:16, bpm:r.tempo?r.tempo.bpm:null}; syncSetupUI();
     setMeta(r.title||f.name.replace(/\.(musicxml|xml|mxl)$/i,''), r.meta); update();
     const nw=P.warnings.length;
@@ -4670,7 +4678,8 @@ function setupSummary(){
   const F=METRO_FIG[setup.fig]||METRO_FIG[16]; parts.push(`Tempo: ${F.n} igual a ${setup.bpm||DEF_BPM}`);
   return parts.join('. ');
 }
-function setupAccept(){ readSetup(); updateSetupNote(); update(); save(); sheetEl.focus({preventScroll:true}); toast(setupSummary()); }   // se ve (aviso en pantalla) y se oye
+function setupAccept(){ readSetup(); if(hdrEdit) cancelHdr();   // los campos reemplazan al encabezado en braille
+  updateSetupNote(); update(); save(); sheetEl.focus({preventScroll:true}); toast(setupSummary()); }   // se ve (aviso en pantalla) y se oye
 $('#setupOk').addEventListener('click',setupAccept);
 ['#fKey','#fTimeN','#fTimeD','#fFig','#tempo'].forEach(id=>$(id).addEventListener('keydown',e=>{
   if(e.key==='Enter'){ e.preventDefault(); setupAccept(); }
@@ -4917,7 +4926,7 @@ const UPN=c=>{ const k=UP_CELL_REV[c]; return k==null?null:k; };
 const UP_CELL_REV=(()=>{ const o={}; for(const [d,c] of Object.entries(UP_CELL)) o[B(c)]=d; return o; })();
 function applyHdr(){
   const e=hdrLineEnd(), cs=cells.slice(0,e), H=readHdr(cs);
-  if(!H.ok){ announce('No entiendo todo lo escrito. Escribe la armadura, el compás y la indicación metronómica, por ejemplo: sostenido, signo de número 3 4, negra igual a 80. Escape cancela.'); return; }
+  if(!H.ok){ toast('No entiendo todo lo escrito. Escribe la armadura, el compás y la indicación metronómica, por ejemplo: sostenido, signo de número 3 4, negra igual a 80. Escape cancela.'); return; }
   const back=hdrEdit.back - (hdrEdit.len - e), after=hdrEdit.after||''; hdrEdit=null;
   cells.splice(0,e+1);
   if(cs.some(c=>c!==SPACE)){ setup.key=H.key; setup.time=H.time; setup.timePartial=false; if(H.bpm){ setup.fig=[8,12,16,24,32,48].includes(H.fig)?H.fig:16; setup.bpm=Math.max(20,Math.min(400,H.bpm)); } else setup.bpm=null; }
@@ -4926,6 +4935,7 @@ function applyHdr(){
   announce(`Encabezado aplicado. Armadura: ${setup.key==null?'sin indicar':setup.key===0?'sin alteraciones':Math.abs(setup.key)+(setup.key>0?' sostenido':' bemol')+(Math.abs(setup.key)>1?'s':'')}. Compás: ${setup.time?setup.time.join(' por '):'sin indicar'}. Tempo: ${setup.bpm?F.n+' igual a '+setup.bpm:'sin indicar'}.`+(after?' '+after:''));
 }
 function cancelHdr(){ const e=hdrLineEnd(), back=hdrEdit.back-(hdrEdit.len-e), after=hdrEdit.after||''; hdrEdit=null; cells.splice(0,e+1); caret=Math.max(0,Math.min(cells.length,back-e-1)); update(); sheetEl.focus({preventScroll:true}); announce('Encabezado cancelado.'+(after?' '+after:'')); }
+$('#hdrOk').addEventListener('click',()=>{ if(hdrEdit) applyHdr(); }); $('#hdrNo').addEventListener('click',()=>{ if(hdrEdit) cancelHdr(); });
 document.addEventListener('keydown',e=>{
   if(!hdrEdit || e.ctrlKey || e.altKey || e.metaKey) return;
   const a=document.activeElement; if(a!==sheetEl && a!==brlEl) return;
@@ -5157,7 +5167,7 @@ TOPS.forEach((t,i)=>{
       const hit=order.find(b=>b.textContent.trim().toLowerCase().startsWith(L))||order.find(b=>name(b).startsWith(L)); if(hit) hit.focus();
     }
   });
-  m.addEventListener('click',e=>{ const sb=e.target.closest('[data-sub]'); if(sb){ const s=document.getElementById(sb.dataset.sub); s.hidden ? openSub(sb) : closeSub(s); return; } const b=e.target.closest('[data-cmd]'); if(b) runCmd(b.dataset.cmd); });
+  m.addEventListener('click',e=>{ const sb=e.target.closest('[data-sub]'); if(sb){ const s=document.getElementById(sb.dataset.sub); if(s.hidden){ for(const o of s.parentElement.parentElement.querySelectorAll(':scope > li > .menu.sub')) if(o!==s && !o.hidden){ o.hidden=true; const x=o.parentElement.querySelector(':scope > [aria-haspopup]'); if(x) x.setAttribute('aria-expanded','false'); } openSub(sb); sb.scrollIntoView({block:'nearest'}); s.scrollIntoView({block:'nearest'}); } else closeSub(s); return; } const b=e.target.closest('[data-cmd]'); if(b) runCmd(b.dataset.cmd); });
 });
 document.addEventListener('pointerdown',e=>{ altArmed=false; if(!e.target.closest('#menubar')) closeMenus(); },true);
 $('#menubar').addEventListener('focusout',e=>{ if(!$('#menubar').contains(e.relatedTarget)) setTimeout(()=>{ if(!$('#menubar').contains(document.activeElement)) closeMenus(); },0); });
@@ -5673,15 +5683,15 @@ function midiFile(){
 }
 async function exportMidi(){
   if(!cells.length || !P){ toast('La hoja está vacía'); return; }
-  const m=midiFile(); if(!m){ announce('No hay notas para exportar'); return; }
+  const m=midiFile(); if(!m){ toast('No hay notas para exportar'); return; }
   const r=await saveBlobAs(safeName()+'.mid', new Blob([m],{type:'audio/midi'})); if(r) toast(savedMsg(r));
 }
 // MP3: la misma reproducción, grabada sin sonar, con los instrumentos de la aplicación
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
 async function exportMp3(){
   if(!cells.length || !P){ toast('La hoja está vacía'); return; }
-  const seq=buildPlayback(P); if(!seq.length){ announce('No hay notas para exportar'); return; }
-  announce('Preparando el audio…');
+  const seq=buildPlayback(P); if(!seq.length){ toast('No hay notas para exportar'); return; }
+  toast('Preparando el audio…');
   const vp={}; for(const it of seq){ const pid=it.ev.part||'main'; if(!vp[pid]) vp[pid]=voiceForPart(pid); }
   try{ getCtx(); }catch(e){}
   await Promise.all([...new Set(Object.values(vp).map(v=>v[0]))].filter(id=>!setReady(id)).map(loadSet));
@@ -5720,7 +5730,7 @@ async function exportPdf(){
   if(!P || !P.measures.length){ ioMsg('La hoja no tiene compases que exportar.',true); return; }
   const offline='No se pudo crear el PDF: hace falta conexión a internet. Conéctate y vuelve a intentarlo, o exporta a MusicXML y haz el PDF en MuseScore.';
   if(!window.ABCJS){ ioMsg(offline,true); announce(offline); return; }
-  pdfBusy=true; announce('Preparando el PDF, espera un momento…');
+  pdfBusy=true; toast('Preparando el PDF, espera un momento…');
   const box=document.createElement('div'); box.setAttribute('aria-hidden','true');
   box.style.cssText='position:absolute;left:-20000px;top:0;width:760px;background:#fff;color:#000';
   try{
@@ -5781,7 +5791,7 @@ async function saveBmn(asNew){
 function openBmnText(txt, fname){
   let d; try{ d=JSON.parse(txt); }catch(e){ toast('El archivo no es un trabajo de Braille Music Notepad'); return; }
   if(!d || d.format!==BMN_FORMAT || !Array.isArray(d.cells)){ toast('El archivo no es un trabajo de Braille Music Notepad'); return; }
-  snapshot();
+  snapshot(); hdrEdit=null;
   cells=d.cells.filter(c=>Number.isInteger(c) && c>=-1 && c<64); title=d.title||''; meta=d.meta||{}; setup={...blankSetup(), ...(d.setup||{})};
   if(d.norm==='bana'||d.norm==='once'){ norm=d.norm; try{ syncLayoutUI(); }catch(e){} }
   caret=cells.length; syncMetaUI(); syncSetupUI(); update(); save(); savedSig=sheetSig();
@@ -5948,7 +5958,8 @@ function partSign0(l){
 let dlgU=null, dlgU0='';
 const uKey=U=>U.map(u=>u.ids.join('+')).join('|');
 function openParts(){
-  if(hdrEdit){ announce('Termina primero el encabezado: Enter lo aplica, Escape lo cancela'); return; }
+  if(hdrEdit && cells.slice(0,hdrLineEnd()).every(c=>c===SPACE)) cancelHdr();   // encabezado todavía vacío: se deja
+  if(hdrEdit){ toast('Termina primero el encabezado: Enter lo aplica, Escape lo cancela'); return; }
   if($('#dlgParts').open) return;
   const ids=[]; for(const t of P.tokens) if(t.kind==='part' && !ids.includes(pidBase(t.pid))) ids.push(pidBase(t.pid));
   if(!ids.length && cells.length) ids.push('main');
@@ -6010,6 +6021,7 @@ $('#dlgParts').addEventListener('close',()=>{
   setTimeout(()=>announce(`Instrumentos: ${nm}.`),80);
 });
 COMMANDS.parts=[openParts,1];
+$('#partsBtn').addEventListener('click',()=>{ menuReturn=null; openParts(); });
 
 // ---------- Arranque ----------
 load(); savedSig=sheetSig();
