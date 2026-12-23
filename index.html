@@ -287,6 +287,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <optgroup label="Otros"><option value="synth">Sintetizador</option></optgroup>
       </select></label>
       <button class="btn" type="button" id="undoBtn" title="Deshacer el último cambio (Ctrl+Z)">Deshacer</button>
+      <button class="btn" type="button" id="redoBtn" title="Rehacer lo deshecho (Ctrl+Y)">Rehacer</button>
       <button class="btn" type="button" id="refBtn" aria-expanded="false" aria-controls="ref" title="Mostrar u ocultar el cuadro de signos (F9)">Cuadro de signos</button>
       <span class="sound-status" id="soundStatus" aria-live="polite"></span>
       <input type="file" id="importFile" accept=".musicxml,.xml,.mxl" hidden>
@@ -355,12 +356,23 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       <li role="none"><button class="mb" role="menuitem" id="mbEdit" aria-haspopup="menu" aria-expanded="false" aria-controls="mnEdit" aria-keyshortcuts="Alt+E" tabindex="-1"><span><u>E</u>dición</span></button>
         <ul class="menu" role="menu" id="mnEdit" aria-label="Edición" hidden>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="undo" aria-keyshortcuts="Control+Z"><span class="chk"></span>Deshacer<span class="sc">Ctrl+Z</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="redo" aria-keyshortcuts="Control+Y"><span class="chk"></span>Rehacer<span class="sc">Ctrl+Y</span></button></li>
           <li role="separator"></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyBr"><span class="chk"></span>Copiar como braille Unicode</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyBrf"><span class="chk"></span>Copiar como braille ASCII (BRF)</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyAbc"><span class="chk"></span>Copiar como ABC</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyXml"><span class="chk"></span>Copiar como MusicXML</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyLy"><span class="chk"></span>Copiar como LilyPond</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="cut" aria-keyshortcuts="Control+X"><span class="chk"></span>Cortar<span class="sc">Ctrl+X</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copySel" aria-keyshortcuts="Control+C"><span class="chk"></span>Copiar<span class="sc">Ctrl+C</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="paste" aria-keyshortcuts="Control+V"><span class="chk"></span>Pegar<span class="sc">Ctrl+V</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="delSel" aria-keyshortcuts="Delete"><span class="chk"></span>Borrar la selección<span class="sc">Supr</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="selAll" aria-keyshortcuts="Control+A"><span class="chk"></span>Seleccionar todo<span class="sc">Ctrl+A</span></button></li>
+          <li role="separator"></li>
+          <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnCopyAll"><span class="chk"></span>Copiar toda la partitura<span class="sc" aria-hidden="true">▸</span></button>
+            <ul class="menu sub" role="menu" id="mnCopyAll" aria-label="Copiar toda la partitura" hidden>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyBr"><span class="chk"></span>Como braille Unicode</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyBrf"><span class="chk"></span>Como braille ASCII (BRF)</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyAbc"><span class="chk"></span>Como ABC</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyXml"><span class="chk"></span>Como MusicXML</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyLy"><span class="chk"></span>Como LilyPond</button></li>
+            </ul>
+          </li>
           
         </ul>
       </li>
@@ -639,7 +651,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
   <dialog id="dlgDoc" class="wide" aria-labelledby="docT" aria-describedby="docD">
     <div class="dlg-head"><h2 id="docT">Transcripción braille completa</h2><form method="dialog"><button class="btn" value="close">Cerrar</button></form></div>
     <div class="dlg-body">
-      <p class="doc-note" id="docD">Primera página de música según el Music Braille Code 2015 (párrafos 1.4 y 1.7) y Braille Formats: título centrado; autores debajo; línea en blanco; encabezado musical centrado (carácter o tempo en palabras, indicación metronómica, armadura y compás), y la música desde la línea siguiente. El tamaño del papel solo cambia dónde se cortan las líneas y las páginas: la obra es la misma. Cada página lleva su número arriba a la derecha. Los textos van en braille español, sin contracciones. Es lo que copian Edición › Copiar como braille Unicode y como braille ASCII (BRF), y lo que guarda Archivo › Guardar en braille.</p>
+      <p class="doc-note" id="docD">Primera página de música según el Music Braille Code 2015 (párrafos 1.4 y 1.7) y Braille Formats: título centrado; autores debajo; línea en blanco; encabezado musical centrado (carácter o tempo en palabras, indicación metronómica, armadura y compás), y la música desde la línea siguiente. El tamaño del papel solo cambia dónde se cortan las líneas y las páginas: la obra es la misma. Cada página lleva su número arriba a la derecha. Los textos van en braille español, sin contracciones. Es lo que copian Edición › Copiar toda la partitura › Como braille Unicode y como braille ASCII (BRF), y lo que guarda Archivo › Guardar en braille.</p>
       <div class="doc-opts">
         <label class="fld">Papel <select id="docPaper"><option value="40x25">40 celdas × 25 líneas (BANA)</option><option value="34x27">34 celdas × 27 líneas</option><option value="30x27">30 celdas × 27 líneas (A4)</option><option value="custom">Otro tamaño…</option></select></label>
         <span id="docCustom" hidden><label class="fld">Celdas por línea <input id="docW" type="number" min="20" max="50"></label> <label class="fld">Líneas por página <input id="docH" type="number" min="10" max="40"></label></span>
@@ -696,7 +708,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
       <ul>
         <li>Todo se puede hacer con el ratón. Haz clic en la hoja braille para poner el cursor, arrastra para seleccionar celdas, o haz clic en una nota de la tinta para ir a su celda.</li>
         <li>Para escribir: el botón <b>Cuadro de signos</b>, arriba, abre todos los signos; un clic en el signo lo escribe donde está el cursor. También sirve el teclado Perkins en pantalla: pulsa los puntos uno por uno y luego «Escribir celda».</li>
-        <li><b>Deshacer</b>, arriba, quita el último cambio. Un clic en un aviso, debajo de la tinta, lleva a su lugar.</li>
+        <li><b>Deshacer</b> y <b>Rehacer</b> están arriba. En Edición están Cortar, Copiar, Pegar, Borrar la selección y Seleccionar todo. Un clic en un aviso, debajo de la tinta, lleva a su lugar.</li>
       </ul>
       <h4>Armadura, compás y tempo</h4>
       <ul>
@@ -707,7 +719,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>Sin tempo indicado, la reproducción usa negra = 85.</li>
         <li>Los cambios de armadura o de compás a mitad de la obra sí se escriben en la hoja, con los signos de siempre.</li>
         <li>Si pegas o importas una partitura que trae la armadura y el compás al comienzo, la app los pasa a sus campos.</li>
-        <li>Ver › Transcripción braille completa muestra la primera página como queda según el Music Braille Code 2015: el título centrado, los autores, el encabezado musical centrado (carácter o tempo en palabras, indicación metronómica, armadura y compás) y la música. Edición › Copiar como braille Unicode o como braille ASCII (BRF) copian esa misma página.</li>
+        <li>Ver › Transcripción braille completa muestra la primera página como queda según el Music Braille Code 2015: el título centrado, los autores, el encabezado musical centrado (carácter o tempo en palabras, indicación metronómica, armadura y compás) y la música. Edición › Copiar toda la partitura › Como braille Unicode o como braille ASCII (BRF) copian esa misma página.</li>
       </ul>
       <h4>Norma: BANA o Manual Internacional</h4>
       <ul>
@@ -789,7 +801,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>MusicXML: los archivos .musicxml, .xml o .mxl se transcriben a braille al abrirlos. Revisa la transcripción antes de usarla en clase.</li>
         <li>Archivo › Exportar › MusicXML guarda la partitura para abrirla en MuseScore o Sao Mai Braille.</li>
         <li>Archivo › Exportar › PDF guarda la partitura en tinta en hojas A4, con el título, los nombres y el número de página, para imprimirla o enviarla a quien lee tinta. Necesita conexión a internet.</li>
-        <li>Archivo › Exportar › LilyPond guarda un archivo .ly (dentro de un .zip). Es texto con las instrucciones de LilyPond: notas en español, octavas relativas y un compás por línea con su número. Con LilyPond instalado, la orden <b>lilypond nombre.ly</b> crea el PDF y un archivo MIDI. Funciona desde la versión 2.20. Edición › Copiar como LilyPond copia el mismo código.</li>
+        <li>Archivo › Exportar › LilyPond guarda un archivo .ly (dentro de un .zip). Es texto con las instrucciones de LilyPond: notas en español, octavas relativas y un compás por línea con su número. Con LilyPond instalado, la orden <b>lilypond nombre.ly</b> crea el PDF y un archivo MIDI. Funciona desde la versión 2.20. Edición › Copiar toda la partitura › Como LilyPond copia el mismo código.</li>
         <li>Archivo › Guardar trabajo guarda un archivo .bmn para seguir editando en esta app, con todos los datos de la partitura. Archivo › Guardar en braille guarda la partitura terminada, repartida en renglones y páginas, para leerla, imprimirla o enviarla: .brf (tabla norteamericana), .bra (tabla española) o .txt (braille Unicode).</li>
         <li>Archivo › Guardar en braille › Texto braille Unicode guarda un archivo .txt con la transcripción completa en braille Unicode, con la forma y el tamaño de papel elegidos (las páginas se separan con una línea vacía). Se abre con el Bloc de notas o Word y se lee en la línea braille, y sirve para pegar la música en un correo o un documento.</li>
         <li>La hoja se guarda sola en este navegador.</li>
@@ -832,7 +844,9 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <tr><td>Ctrl + Mayús + L</td><td>Cambiar el modo de lectura (nombre, puntos, nombre y puntos, solo sonido)</td></tr>
         <tr><td>Ctrl + G</td><td>Exportar MusicXML</td></tr>
         <tr><td>Ctrl + Mayús + G</td><td>Exportar a LilyPond</td></tr>
-        <tr><td>Ctrl + Z</td><td>Deshacer</td></tr>
+        <tr><td>Ctrl + Z · Ctrl + Y</td><td>Deshacer · rehacer (también Ctrl + Mayús + Z)</td></tr>
+        <tr><td>Mayús + flechas, Inicio o Fin</td><td>Seleccionar celdas en la hoja; Ctrl + A selecciona todo y Escape quita la selección</td></tr>
+        <tr><td>Ctrl + X · Ctrl + C · Ctrl + V</td><td>Cortar · copiar · pegar las celdas seleccionadas de la hoja (menú Edición)</td></tr>
         <tr><td>Ctrl + Mayús + H</td><td>Ir a la hoja de trabajo</td></tr>
         <tr><td>Ctrl + O</td><td>Abrir un archivo: trabajo (.bmn), partitura braille (.bra, .brf) o MusicXML</td></tr>
         <tr><td>Ctrl + S</td><td>Guardar el trabajo en el formato propio (.bmn). La primera vez pide el nombre y la carpeta; después guarda en el mismo archivo</td></tr>
@@ -3218,7 +3232,7 @@ async function unzipMusicXML(buf){
 // ===================== Interfaz =====================
 const $=s=>document.querySelector(s);
 const sheetEl=$('#sheet'), inkEl=$('#ink');
-let cells=[], caret=0, history=[], P=null, abcData=null, visual=null, title='', meta={};
+let cells=[], caret=0, history=[], future=[], P=null, abcData=null, visual=null, title='', meta={};
 let bmnFile=null;   // {name, handle} del trabajo abierto o guardado: Ctrl+S guarda ahí
 // Armadura, compás y tempo iniciales (campos aparte de la hoja). null = sin indicar.
 const DEF_BPM=85;
@@ -3357,8 +3371,43 @@ function load(){
 }
 function save(){ try{ localStorage.setItem(STORE,JSON.stringify({v:2,cells,caret,title,meta,setup:{key:setup.key,time:setup.time,fig:setup.fig,bpm:setup.bpm}})); }catch(e){} }
 
-function snapshot(){ history.push({cells:cells.slice(),caret,setup:{...setup}}); if(history.length>300) history.shift(); }
-function undo(){ const h=history.pop(); if(!h) return; hdrEdit=null; cells=h.cells; caret=h.caret; if(h.setup){ setup={...h.setup}; syncSetupUI(); } update(); announce('Deshecho'); }
+const stateNow=()=>({cells:cells.slice(),caret,setup:{...setup}});
+function snapshot(){ history.push(stateNow()); future=[]; if(history.length>300) history.shift(); }
+function goState(h,msg){ hdrEdit=null; selAnchor=null; cells=h.cells.slice(); caret=Math.min(h.caret,cells.length); if(h.setup){ setup={...h.setup}; syncSetupUI(); } update(); toast(msg); }
+function undo(){ const h=history.pop(); if(!h){ toast('No hay nada que deshacer'); return; } if(!hdrEdit) future.push(stateNow()); goState(h,'Deshecho'); }
+function redo(){ const h=future.pop(); if(!h){ toast('No hay nada que rehacer'); return; } history.push(stateNow()); goState(h,'Rehecho'); }
+// ---------- Cortar, copiar y pegar celdas: en braille Unicode, que se puede pegar también en otros programas ----------
+let clip='';
+const cellsText=a=>a.map(c=>c===NL?'\n':c===SPACE?' ':String.fromCharCode(0x2800+c)).join('');
+function clipSay(r){ const n=selNotes(r).length, c=r[1]-r[0]; return n?`${n} ${n===1?'nota':'notas'}`:`${c} ${c===1?'celda':'celdas'}`; }
+function takeSel(cut){ const r=selRange(); if(!r){ toast(`No hay nada seleccionado para ${cut?'cortar':'copiar'}. Selecciona con Mayús y las flechas, o arrastrando con el ratón`); return null; }
+  const txt=cellsText(cells.slice(r[0],r[1])), say=(cut?'Cortado: ':'Copiado: ')+clipSay(r); clip=txt; if(cut) delSel(); return {txt,say}; }
+async function copySel(cut){
+  const k=takeSel(cut); if(!k) return;
+  try{ await navigator.clipboard.writeText(k.txt); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=k.txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} ta.remove(); sheetEl.focus({preventScroll:true}); }
+  toast(k.say);
+}
+function pasteText(txt){
+  if(!txt) { toast('El portapapeles no tiene texto'); return; }
+  let tb=detectBrlTable(txt,''); if(tb==='na' && brlIn==='es') tb='es';
+  let arr=[]; txt.replace(/\r/g,'').split('\n').forEach((l,k)=>{ if(k) arr.push(NL); for(const c of brlLineCells(l,tb)) if(c!=null) arr.push(c); });
+  if(hdrEdit && arr.includes(NL)) arr=arr.slice(0,arr.indexOf(NL));
+  if(!arr.length){ toast('El portapapeles no tiene braille que se pueda pegar'); return; }
+  let moved=false;
+  if(!cells.length){ const h=stripHeader(arr); if(h.key!=null || h.time){ snapshot(); if(setup.key==null && h.key!=null) setup.key=h.key; if(!setup.time && h.time) setup.time=h.time; arr=h.cells; moved=true; syncSetupUI(); } }
+  const r=selRange(); if(!moved) snapshot();
+  if(r){ cells.splice(r[0],r[1]-r[0]); caret=r[0]; }
+  selAnchor=null; navOn=false; const at=caret; cells.splice(caret,0,...arr); caret+=arr.length; update();
+  toast(`Pegado: ${clipSay([at,caret])}`+(moved?'. La armadura y el compás del comienzo pasaron a sus campos':''));
+}
+async function pasteSel(){
+  let t=null; try{ t=await navigator.clipboard.readText(); }catch(e){}
+  sheetEl.focus({preventScroll:true});
+  if(t==null){ if(clip) t=clip; else { toast('El navegador no permite leer el portapapeles desde el menú. Usa Ctrl+V en la hoja'); return; } }
+  pasteText(t);
+}
+function selectAll(){ if(!cells.length){ toast('La hoja está vacía'); return; } selAnchor=0; caret=cells.length; navOn=true; renderBraille(); updateStatus(); highlightInk(); syncBrl(true); const n=selNotes().length; toast(`Todo seleccionado: ${n?`${n} ${n===1?'nota':'notas'}`:`${cells.length} celdas`}`); }
 
 // ---------- Selección en la hoja: Mayús + flechas / Inicio / Fin, Ctrl + Mayús + Inicio / Fin, o con el ratón ----------
 // Con notas seleccionadas, las ligaduras y las articulaciones del cuadro de signos se ponen donde corresponden.
@@ -3679,7 +3728,11 @@ const sheetKeyDown=e=>{
   if(selAnchor!=null && e.code==='Escape'){ e.preventDefault(); e.stopPropagation(); selAnchor=null; renderBraille(); announce('Selección cancelada'); return; }
   if(selAnchor!=null && (e.code==='Backspace'||e.code==='Delete') && !e.ctrlKey){ e.preventDefault(); delSel(); return; }
   if(e.ctrlKey||e.metaKey){
-    if(e.key.toLowerCase()==='z'){ e.preventDefault(); undo(); }
+    const k=e.key.toLowerCase();
+    if(!e.altKey && ((k==='z' && e.shiftKey) || (k==='y' && !e.shiftKey))){ e.preventDefault(); redo(); }
+    else if(k==='z' && !e.altKey){ e.preventDefault(); undo(); }
+    else if(!e.altKey && !e.shiftKey && (k==='c'||k==='x')){ e.preventDefault(); copySel(k==='x'); }
+    else if(!e.altKey && !e.shiftKey && k==='a'){ e.preventDefault(); selectAll(); }
     else if(e.code==='Home' && !e.shiftKey && !e.altKey){ e.preventDefault(); caret=0; jumpTo('Inicio de la partitura', 'next'); }
     else if(e.code==='End' && !e.shiftKey && !e.altKey){ e.preventDefault(); caret=cells.length; jumpTo('Final de la partitura', 'prev'); }
     return;
@@ -3838,8 +3891,9 @@ brlEl.addEventListener('beforeinput',e=>{
   else if(it==='deleteContentForward'){ del(); syncBrl(true); }
   else syncBrl(true);
 });
-brlEl.addEventListener('paste',e=>{ e.preventDefault(); const t=(e.clipboardData&&e.clipboardData.getData('text/plain'))||''; if(t){ const ev=new InputEvent('beforeinput',{inputType:'insertFromPaste',data:t,cancelable:true}); brlEl.dispatchEvent(ev); } });
-brlEl.addEventListener('cut',e=>e.preventDefault());
+brlEl.addEventListener('paste',e=>{ e.preventDefault(); pasteText((e.clipboardData&&e.clipboardData.getData('text/plain'))||''); syncBrl(true); });
+// Copiar y cortar desde el menú del navegador o del lector de pantalla
+for(const el of [brlEl,sheetEl]) for(const ty of ['copy','cut']) el.addEventListener(ty,e=>{ e.preventDefault(); const k=takeSel(ty==='cut'); if(k){ if(e.clipboardData) e.clipboardData.setData('text/plain',k.txt); toast(k.say); } });
 brlEl.addEventListener('drop',e=>e.preventDefault());
 // Botones de enrutamiento de la línea braille: mueven el cursor de la hoja a esa celda
 function brlSelMoved(){
@@ -4088,15 +4142,7 @@ $('#dlgBrl').addEventListener('close',()=>{
   if(info.unknown) msg+=` Se ignoraron ${info.unknown} caracteres que no pertenecen a la tabla.`;
   ioMsg(msg); sheetEl.focus({preventScroll:true}); announce('Partitura braille abierta');
 });
-sheetEl.addEventListener('paste',e=>{
-  const txt=(e.clipboardData||window.clipboardData).getData('text'); if(!txt) return; e.preventDefault();
-  const tb=detectBrlTable(txt,''), arr=[];
-  txt.replace(/\r/g,'').split('\n').forEach((l,k)=>{ if(k) arr.push(NL); for(const c of brlLineCells(l,tb)) if(c!=null) arr.push(c); });
-  if(arr.length){
-    let a=arr, moved=false;
-    if(!cells.length){ const h=stripHeader(arr); if(h.key!=null || h.time){ if(setup.key==null && h.key!=null) setup.key=h.key; if(!setup.time && h.time) setup.time=h.time; a=h.cells; moved=true; syncSetupUI(); } }
-    insert(a); announce(`Pegadas ${a.length} celdas`+(moved?'. La armadura y el compás del comienzo pasaron a sus campos':'')); }
-});
+sheetEl.addEventListener('paste',e=>{ e.preventDefault(); pasteText((e.clipboardData&&e.clipboardData.getData('text'))||''); });
 
 // Teclas en pantalla
 document.getElementById('keys').addEventListener('click',e=>{
@@ -4105,7 +4151,7 @@ document.getElementById('keys').addEventListener('click',e=>{
   const a=k.dataset.act;
   if(a==='space'){ if(latch){ insert([latch]); latch=0; updateLive(); } insert([SPACE]); }
   if(a==='nl'){ if(latch){ insert([latch]); latch=0; updateLive(); } enterNextPart(); }
-  if(a==='bs'){ if(latch){ latch=0; updateLive(); } else backspace(); }
+  if(a==='bs'){ if(latch){ latch=0; updateLive(); } else if(!delSel()) backspace(); }
 });
 $('#commitBtn').addEventListener('click',()=>{ if(latch){ insert([latch]); latch=0; updateLive(); } });
 $('#clearLatch').addEventListener('click',()=>{ latch=0; updateLive(); });
@@ -4675,7 +4721,7 @@ async function exportLy(){
       await dl.save({filename:name+'_lilypond.zip',data:new Blob([zip])});
       ioMsg(`Se guardó <b>${esc(name)}_lilypond.zip</b>. Descomprímelo y, en la carpeta donde quede <b>${esc(name)}.ly</b>, escribe <b>lilypond ${esc(name)}.ly</b>: LilyPond crea el PDF y un archivo MIDI. El .ly es texto: puedes abrirlo y corregirlo en el Bloc de notas.`);
       toast('Archivo LilyPond guardado');
-    }catch(err){ if(err && err.code==='declined') return; ioMsg('No se pudo guardar el archivo. Usa Edición › Copiar como LilyPond y pégalo en un archivo de texto con extensión .ly.',true); }
+    }catch(err){ if(err && err.code==='declined') return; ioMsg('No se pudo guardar el archivo. Usa Edición › Copiar toda la partitura › Como LilyPond y pégalo en un archivo de texto con extensión .ly.',true); }
   } else {
     const r=await pickAndSave(name+'.ly', new Blob([ly],{type:'text/plain;charset=utf-8'})); if(!r) return;
     toast(savedMsg(r));
@@ -5135,7 +5181,8 @@ const COMMANDS={
     caret=Math.min(s.caret??cells.length,cells.length); syncMetaUI(); syncSetupUI(); update(); announce('Hoja anterior recuperada'+(title?': '+title:'')); },0],
   export:[exportXml,0], saveBrf:[saveBrf,0], exportLy:[exportLy,0], copyLy:[copyLy,0],
   ex0:[()=>loadExample(0),1], ex1:[()=>loadExample(1),1], ex2:[()=>loadExample(2),1], ex3:[()=>loadExample(3),1], ex4:[()=>loadExample(4),1], ex5:[()=>loadExample(5),1],
-  undo:[()=>{ undo(); announce('Deshacer'); },0],
+  undo:[undo,0], redo:[redo,0], cut:[()=>copySel(true),0], copySel:[()=>copySel(false),0], paste:[pasteSel,0], selAll:[selectAll,0],
+  delSel:[()=>{ if(!delSel()) toast('No hay nada seleccionado para borrar'); },0],
   copyBr:[copyBraille,0], copyBrf:[copyBrf,0], docView:[openDoc,1], copyAbc:[copyAbc,0], copyXml:[copyXml,0],
   vCaps:[()=>toggleView('caps','Lectura bajo las celdas visible','Lectura bajo las celdas oculta'),0],
   vEmpty:[()=>toggleView('empty','Puntos vacíos visibles','Puntos vacíos ocultos'),0],
@@ -6047,7 +6094,8 @@ $('#dlgParts').addEventListener('close',()=>{
   setTimeout(()=>announce(`Instrumentos: ${nm}.`),80);
 });
 COMMANDS.parts=[openParts,1];
-$('#undoBtn').addEventListener('click',()=>{ if(!history.length){ toast('No hay nada que deshacer'); return; } undo(); sheetEl.focus({preventScroll:true}); });
+$('#undoBtn').addEventListener('click',()=>{ undo(); sheetEl.focus({preventScroll:true}); });
+$('#redoBtn').addEventListener('click',()=>{ redo(); sheetEl.focus({preventScroll:true}); });
 $('#refBtn').addEventListener('click',()=>{ if(view.ref) refClose(); else goRef(); });
 $('#refX').addEventListener('click',refClose);
 $('#partsBtn').addEventListener('click',()=>{ menuReturn=null; openParts(); });
