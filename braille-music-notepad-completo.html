@@ -307,9 +307,13 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="recover"><span class="chk"></span>Recuperar la hoja anterior</button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBmn" aria-keyshortcuts="Control+S"><span class="chk"></span>Guardar trabajo (.bmn)<span class="sc">Ctrl+S</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBmnAs" aria-keyshortcuts="Control+Shift+S"><span class="chk"></span>Guardar trabajo como…<span class="sc">Ctrl+Mayús+S</span></button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBrf"><span class="chk"></span>Guardar para imprimir en braille (.brf)…</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBra"><span class="chk"></span>Guardar en braille español (.bra)…</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveUni"><span class="chk"></span>Guardar como texto braille Unicode (.txt)…</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnBrl"><span class="chk"></span>Guardar en braille<span class="sc" aria-hidden="true">▸</span></button>
+            <ul class="menu sub" role="menu" id="mnBrl" aria-label="Guardar en braille" hidden>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBrf"><span class="chk"></span>BRF, para imprimir (.brf)…</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBra"><span class="chk"></span>Braille español (.bra)…</button></li>
+              <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveUni"><span class="chk"></span>Texto braille Unicode (.txt)…</button></li>
+            </ul>
+          </li>
           <li role="none"><button role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="mnExp"><span class="chk"></span>Exportar<span class="sc" aria-hidden="true">▸</span></button>
             <ul class="menu sub" role="menu" id="mnExp" aria-label="Exportar" hidden>
               <li role="none"><button role="menuitem" tabindex="-1" data-cmd="export" aria-keyshortcuts="Control+G"><span class="chk"></span>MusicXML (.musicxml)…<span class="sc">Ctrl+G</span></button></li>
@@ -589,7 +593,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
   <dialog id="dlgDoc" class="wide" aria-labelledby="docT" aria-describedby="docD">
     <div class="dlg-head"><h2 id="docT">Transcripción braille completa</h2><form method="dialog"><button class="btn" value="close">Cerrar</button></form></div>
     <div class="dlg-body">
-      <p class="doc-note" id="docD">Primera página de música según el Music Braille Code 2015 (párrafos 1.4 y 1.7) y Braille Formats: título centrado; autores debajo; línea en blanco; encabezado musical centrado (carácter o tempo en palabras, indicación metronómica, armadura y compás), y la música desde la línea siguiente. El tamaño del papel solo cambia dónde se cortan las líneas y las páginas: la obra es la misma. Cada página lleva su número arriba a la derecha. Los textos van en braille español, sin contracciones. Es lo que copian Edición › Copiar como braille Unicode y como braille ASCII (BRF), y lo que guarda Archivo › Guardar para imprimir.</p>
+      <p class="doc-note" id="docD">Primera página de música según el Music Braille Code 2015 (párrafos 1.4 y 1.7) y Braille Formats: título centrado; autores debajo; línea en blanco; encabezado musical centrado (carácter o tempo en palabras, indicación metronómica, armadura y compás), y la música desde la línea siguiente. El tamaño del papel solo cambia dónde se cortan las líneas y las páginas: la obra es la misma. Cada página lleva su número arriba a la derecha. Los textos van en braille español, sin contracciones. Es lo que copian Edición › Copiar como braille Unicode y como braille ASCII (BRF), y lo que guarda Archivo › Guardar en braille.</p>
       <div class="doc-opts">
         <label class="fld">Papel <select id="docPaper"><option value="40x25">40 celdas × 25 líneas (BANA)</option><option value="34x27">34 celdas × 27 líneas</option><option value="30x27">30 celdas × 27 líneas (A4)</option><option value="custom">Otro tamaño…</option></select></label>
         <span id="docCustom" hidden><label class="fld">Celdas por línea <input id="docW" type="number" min="20" max="50"></label> <label class="fld">Líneas por página <input id="docH" type="number" min="10" max="40"></label></span>
@@ -667,7 +671,7 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>Al reorganizar, la app escribe líneas de 40 celdas con el número de compás, el signo de la parte, el punto 3 tras el signo de mano cuando hace falta, la alineación con espacios o puntos guía en compás sobre compás, y el signo de octava en la primera nota de cada línea (y de cada compás en música para teclado). Quita los signos de octava que solo pedía un comienzo de línea anterior.</li>
         <li>Ver › Transcripción braille completa muestra la obra en la forma elegida sin cambiar la hoja; desde ahí puedes compararlas y copiarlas. Para una sola parte, las tres formas dan la escritura en una línea.</li>
         <li>Si un compás no cabe en la línea, se corta entre dos figuras con el guion musical (punto 5) y sigue en la línea siguiente, con signo de octava en su primera nota. En compás sobre compás los compases no se cortan, para no romper la alineación.</li>
-        <li><b>Tamaño del papel:</b> en Ver › Transcripción braille completa elige 40 celdas × 25 líneas (BANA, por defecto), 34 × 27, 30 × 27 (A4) u otro tamaño. Al abrir la app el papel vuelve siempre a 40 × 25. Solo cambian los cortes de línea y de página; la obra no se altera. Cada página lleva su número arriba a la derecha, y una paralela o una sección no se parte entre dos páginas. Archivo › Guardar para imprimir en braille (.brf) guarda el archivo para la impresora.</li>
+        <li><b>Tamaño del papel:</b> en Ver › Transcripción braille completa elige 40 celdas × 25 líneas (BANA, por defecto), 34 × 27, 30 × 27 (A4) u otro tamaño. Al abrir la app el papel vuelve siempre a 40 × 25. Solo cambian los cortes de línea y de página; la obra no se altera. Cada página lleva su número arriba a la derecha, y una paralela o una sección no se parte entre dos páginas. Archivo › Guardar en braille › BRF (.brf) guarda el archivo para la impresora.</li>
       </ul>
       <h4>Sonido</h4>
       <ul>
@@ -726,7 +730,8 @@ dialog.wide{max-width:min(760px,calc(100vw - 32px))}
         <li>Archivo › Exportar › MusicXML guarda la partitura para abrirla en MuseScore o Sao Mai Braille.</li>
         <li>Archivo › Exportar › PDF guarda la partitura en tinta en hojas A4, con el título, los nombres y el número de página, para imprimirla o enviarla a quien lee tinta. Necesita conexión a internet.</li>
         <li>Archivo › Exportar › LilyPond guarda un archivo .ly (dentro de un .zip). Es texto con las instrucciones de LilyPond: notas en español, octavas relativas y un compás por línea con su número. Con LilyPond instalado, la orden <b>lilypond nombre.ly</b> crea el PDF y un archivo MIDI. Funciona desde la versión 2.20. Edición › Copiar como LilyPond copia el mismo código.</li>
-        <li>Archivo › Guardar como texto braille Unicode guarda un archivo .txt con la transcripción completa en braille Unicode, con la forma y el tamaño de papel elegidos (las páginas se separan con una línea vacía). Se abre con el Bloc de notas o Word y se lee en la línea braille, y sirve para pegar la música en un correo o un documento.</li>
+        <li>Archivo › Guardar trabajo guarda un archivo .bmn para seguir editando en esta app, con todos los datos de la partitura. Archivo › Guardar en braille guarda la partitura terminada, repartida en renglones y páginas, para leerla, imprimirla o enviarla: .brf (tabla norteamericana), .bra (tabla española) o .txt (braille Unicode).</li>
+        <li>Archivo › Guardar en braille › Texto braille Unicode guarda un archivo .txt con la transcripción completa en braille Unicode, con la forma y el tamaño de papel elegidos (las páginas se separan con una línea vacía). Se abre con el Bloc de notas o Word y se lee en la línea braille, y sirve para pegar la música en un correo o un documento.</li>
         <li>La hoja se guarda sola en este navegador.</li>
         <li>Archivo › Salir cierra el programa. Si la hoja tiene cambios que no se guardaron como trabajo (.bmn), antes pregunta si quieres guardarlos. Si el navegador no deja que la página se cierre sola, la app indica cómo salir: <kbd>Ctrl</kbd> + <kbd>W</kbd> cierra la pestaña y <kbd>Alt</kbd> + <kbd>F4</kbd> la ventana.</li>
       </ul>
