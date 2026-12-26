@@ -30,3 +30,5 @@ Software libre bajo la licencia GNU GPL 3.0 (ver `LICENSE`). Desarrollado por So
 - Batería, coro («Aah»), saxofones, bajo y guitarra eléctrica: banco MS Basic de MuseScore, licencia MIT (ver `creditos/LICENCIA-MS-Basic.md`).
 - Guitarra: muestras de «quartertone» (Freesound), tomadas de tonejs-instruments (Nicholaus Brosowsky), licencia CC BY 3.0.
 - Partitura en tinta: abcjs (licencia MIT). Exportación a MP3: lamejs (LGPL), cargado desde cdnjs.
+
+Contacto: Soluciones Accesibles, solucionesaccesibles@hotmail.com
