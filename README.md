@@ -4,7 +4,7 @@ Editor de musicografía braille para personas ciegas y sus docentes. Se escribe 
 
 Pensado para usarse con lectores de pantalla (NVDA, JAWS, Narrador) y líneas braille. Sigue el Manual Internacional de Musicografía Braille y el Music Braille Code 2015 (BANA).
 
-Usar en línea: https://soluciones-accesibles.github.io/braille-music-notepad/ (la página es liviana y los sonidos se descargan cuando hacen falta).
+Usar en línea: https://solucionesaccesibles.app/braille-music-notepad/ (la página es liviana y los sonidos se descargan cuando hacen falta).
 
 Usar sin conexión: descarga `braille-music-notepad-completo.html`, que trae los sonidos dentro, y ábrelo en Chrome o Edge. Es el mismo programa; ese archivo también sirve para compartirlo. (El dibujo de la partitura en tinta y las exportaciones a PDF y MP3 necesitan conexión a internet.)
 
