@@ -1938,6 +1938,9 @@ function parse(cells,opts){ figDocFor=null;
           }
         }
         let L=e.sep?null:lastL;
+        // Compases de subdivisión ternaria: también se repite una negra suelta (en 6/8, negra + repetición + repetición)
+        if(L==null && !e.sep && compound){ const mt=out.slice(matStart).filter(isMus), lastE=mt[mt.length-1], two=2*beat/3, p0=pos-two;
+          if(lastE && Math.abs(evUnits(lastE)-two)<1e-6 && Math.abs(p0/two-Math.round(p0/two))<1e-6 && pos+two<=full+1e-6) L=two; }
         // Valores ambiguos antes de la repetición: el material nuevo se lee de modo que sea una mitad de compás,
         // un tiempo o una fracción del tiempo, alineada, y que quepa tantas veces como se repite
         if(L==null && !e.sep){
@@ -1972,7 +1975,7 @@ function parse(cells,opts){ figDocFor=null;
         for(let q=out.length-1;q>=segIdx && acc<L-1e-6;q--){ const x=out[q]; if(!isMus(x)) continue; acc+=evUnits(x); srcE.unshift(x); }
         if(L==null || Math.abs(acc-L)>1e-6 || !srcE.length){ e.tok.kind='error'; e.tok.label='No se reconoce qué parte del compás repite este signo (mitad del compás, un tiempo o una parte del tiempo)'; continue; }
         e.tok.label = Math.abs(L-full/2)<1e-6 ? 'Repetición de la mitad del compás' : Math.abs(L-beat)<1e-6 ? 'Repetición del tiempo anterior' : 'Repetición de la parte del tiempo anterior';
-        if(L<beat-1e-6 && ((pos%beat)+L>beat+1e-6)) e.tok.warn=`Celda ${e.tok.start+1}: la repetición de parte de compás no puede cruzar el tiempo.`;
+        if(L<beat-1e-6 && !(compound && Math.abs(L-2*beat/3)<1e-6) && ((pos%beat)+L>beat+1e-6)) e.tok.warn=`Celda ${e.tok.start+1}: la repetición de parte de compás no puede cruzar el tiempo.`;
         if(pos+L>full+1e-6) e.tok.warn=`Celda ${e.tok.start+1}: la repetición se sale del compás.`;
         const dOct = e.octave!=null && srcE.find(x=>x.type==='note') ? e.octave-Math.floor(srcE.find(x=>x.type==='note').notes[0].abs/7) : 0;
         const cps=srcE.map(x=>clone(x,e,dOct)); finishCopies(cps,e);
@@ -2358,7 +2361,16 @@ function annotatePart(measures, key0){
 function buildPlayback(P){
   annotateAlters(P);
   // Todas las partes suenan a la vez; cada una lleva su propio tiempo, compás a compás
-  return partsOf(P).flatMap(p=>playPart(p.measures)).sort((a,b)=>a.t-b.t);
+  const L=barLens(P);
+  return partsOf(P).flatMap(p=>playPart(p.measures,null,L)).sort((a,b)=>a.t-b.t);
+}
+// Las partes se reencuentran en cada barra: si a una le faltan figuras en un compás, espera a las demás y no se desfasa
+function barLens(P){
+  const pp=partsOf(P); if(pp.length<2) return null;
+  const O=pp.map(p=>playOrder(p.measures));
+  if(O.some(o=>o.length!==O[0].length || o.some((m,k)=>(m.multi||1)!==(O[0][k].multi||1)))) return null;
+  const B=pp.map(p=>{ const b=[]; playPart(p.measures,b); return b; });
+  return O[0].map((_,k)=>({len:Math.max(...B.map(b=>b[k].len)), adv:Math.max(...B.map(b=>b[k].adv))}));
 }
 // Orden de ejecución con barras de repetición y casillas de 1.ª y 2.ª vez
 function playOrder(measures){
@@ -2388,8 +2400,8 @@ function playOrder(measures){
   }
   return out;
 }
-function playPart(measures, bars){
-  const seq=[]; let t=0, lv=1; const held={}; let tmNow=null;
+function playPart(measures, bars, lens){
+  const seq=[]; let t=0, lv=1, bi=0; const held={}; let tmNow=null;
   // Pedal de resonancia: lo que suena con el pedal pisado se sostiene hasta que se levanta
   const ped={on:false,list:[]}; const pedRel=R=>{ for(const x of ped.list) if(x.midis.length) x.dur=Math.max(x.dur,R-x.t); ped.list=[]; ped.on=false; };
   const pedMk=(ev,ty)=>(ev.marks||[]).some(x=>x.kind==='pedal' && x.type===ty), pedAf=(ev,ty)=>(ev.marksAfter||[]).some(x=>x.kind==='pedal' && x.type===ty);
@@ -2434,8 +2446,9 @@ function playPart(measures, bars){
       held[v] = ev.tie ? (H||it) : null;
       pedEnd();
     }
-    if(bars){ tmNow=m.time||tmNow||[4,4]; bars.push({t, len:mLen/16, time:tmNow, tempo:m.tempo||null}); }
-    t += (mLen + fx.reduce((s,f)=>s+f.x,0))/16;
+    const al=lens && lens[bi++], adv=al ? al.adv : (mLen + fx.reduce((s,f)=>s+f.x,0))/16;
+    if(bars){ tmNow=m.time||tmNow||[4,4]; bars.push({t, len:al?al.len:mLen/16, adv, time:tmNow, tempo:m.tempo||null}); }
+    t += adv;
   }
   if(ped.on) pedRel(t);
   return seq;
@@ -4010,7 +4023,7 @@ function brlText(raw,tb){
       let w = /[a-z]/i.test(ch) ? ch.toLowerCase() : ch==='?' ? (/\S/.test(s[i-1]||' ')?'?':'¿') : ch==='+' ? (/\S/.test(s[i-1]||' ')?'!':'¡') : (AC[ch]||'');
       if(cap===2) w=w.toUpperCase(); else if(cap===1 && w){ w=w.toUpperCase(); cap=0; }
       out+=w; }
-    return out.replace(/\s+/g,' ').trim();
+    return out.replace(/\s+/g,' ').trim().replace(/([a-záéíóú])\.(s|t|ll)(?=\s|$)/gi,'$1’$2');
   }
   if(tb==='unicode') raw=[...raw].map(ch=>{ const cp=ch.codePointAt(0); return cp>=0x2800&&cp<=0x283F ? (cp===0x2800?' ':ASCII_BRL[cp-0x2800]) : ch; }).join('');
   let out='', cap=0, num=false; const s=raw.replace(/\s+/g,' ').trim();
@@ -4089,13 +4102,16 @@ function readBrailleScore(text,tb){
   const isSig=cs=>{ const Q=parse(cs,{}); const ks=Q.tokens.filter(t=>!['space','indent','line'].includes(t.kind)); return ks.length && ks.every(t=>t.kind==='key'||t.kind==='time'); };
   const sigOf=cs=>{ const Q=parse(cs,{}); let k=null,t=null; for(const x of Q.tokens){ if(x.hdrKey!=null) k=x.hdrKey; if(x.hdrTime) t=x.hdrTime; } return {k,t}; };
   const isWordE=t=>{ const w=t.replace(/^[{<2]+/,'').replace(/[.,:;|*1<+?]+$/,''); return /^[a-z($\/0)78\\]{3,}$/i.test(w) && /[aeiou($\/0)]/i.test(w); };
+  // En una partitura con signos de mano, lo centrado antes de la primera paralela es portada (títulos, créditos,
+  // direcciones web), no música; el último bloque de texto antes de la música es el encabezado de la obra
+  const firstHand=L.findIndex(x=>x.trim() && musicLine(x.trim())); let ln=-1, gap=true, block=[];
   for(const raw of L){
-    let r=raw.replace(/\s+$/,'');
+    let r=raw.replace(/\s+$/,''); ln++;
     if(music && /^\s{2,}\S/.test(r) && tb==='es' && /^\s*\{/.test(r) && END_WORDS.test(brlText(r,tb))) break;
     // Notas al pie dentro de la música: tras una línea corta de 2-5 (::::::), hasta la siguiente línea de música
     if(music && /^\s*:{6,20}\s*$/.test(r)){ foot=true; continue; }
     if(foot){ if(!r.trim() || /^\s{15,}\S+$/.test(r)) continue; if(musicLine(r.trim())) foot=false; else { info.foot.push(brlText(r,tb)); continue; } }
-    if(!r.trim()){ if(music) info.lines.push(null); continue; }
+    if(!r.trim()){ if(music) info.lines.push(null); gap=true; continue; }
     const tr=r.trim();
     // números de página: una sola marca muy a la derecha, o al final de una línea de texto
     if(/^\s{15,}\S+$/.test(r) && /^[#a-z{]/i.test(tr) && tr.length<=12 && (tr[0]==='#' || /#[a-j]+/.test(tr))) continue;
@@ -4117,6 +4133,8 @@ function readBrailleScore(text,tb){
       if(!music && info.key==null && !info.time){ const g=sigOf(cs.map(c=>c==null?SPACE:c)); info.key=g.k; info.time=g.t; continue; }
       info.lines.push(cs.map(c=>c==null?SPACE:c)); music=true; continue;
     }
+    if(!text && !music && ln<firstHand && /^\s{5,}\S/.test(r)) text=true;
+    if(text && !music){ if(gap) block=[]; gap=false; block.push(brlText(r,tb)); }
     if(text){
       // Indicación de tempo seguida de la armadura y el compás («{presto 33%c»): la armadura y el compás se separan
       const sg=trailingSig(tr,tb);
@@ -4129,14 +4147,18 @@ function readBrailleScore(text,tb){
   const out=[]; info.lines.forEach((l,k)=>{ if(l==null) return; if(out.length) out.push(NL); out.push(...l); });
   info.cells=out;
   // Título, autor y carácter
-  const T=info.texts.filter(Boolean); info.meta={};
+  let T=info.texts.filter(Boolean); info.meta={};
+  // Si el encabezado de la música repite títulos de la portada, manda ese encabezado; la portada pasa a las notas
+  let cover=[];
+  { const B0=block.filter(Boolean), k0=T.length-B0.length;
+    if(k0>0 && B0.length && B0.every(x=>T.indexOf(x)<k0)){ cover=[...new Set(T.slice(0,k0))].filter(x=>!B0.includes(x)); T=B0; } }
   // un título partido en dos renglones dentro de un paréntesis («…(Álbum de la» / «juventud)») se une
   for(let k=0;k+1<T.length;) if(T[k].split('(').length>T[k].split(')').length && T[k+1].includes(')')) T.splice(k,2,T[k]+' '+T[k+1]); else k++;
   info.title=T.shift()||'';
   if(T.length && TEMPO_WORDS.test(T[T.length-1])) info.meta.tempo=T.pop().replace(/\.$/,'');
   if(T.length){ const c=T.shift(); if(c.split(' ').length<=6 && !/^(para|for|op\.|en |de |del |sobre )/i.test(c)) info.meta.composer=c; else info.meta.subtitle=c; }
   if(T.length && !info.meta.composer && T[0].split(' ').length<=6) info.meta.composer=T.shift();
-  const rest=[...T, ...info.after]; if(info.foot.length) rest.push('Notas: '+info.foot.join(' ')); if(rest.length) info.meta.notes=rest.join('\n');
+  const rest=[...T, ...cover, ...info.after]; if(info.foot.length) rest.push('Notas: '+info.foot.join(' ')); if(rest.length) info.meta.notes=rest.join('\n');
   return info;
 }
 let brlPending=null;
@@ -5068,7 +5090,7 @@ document.addEventListener('keydown',e=>{
 },true);
 // Tiempo en segundos de una posición en negras, con los cambios de tempo de los encabezados de sección
 function timeMapOf(P){
-  const bars=[]; { const pp=partsOf(P); if(pp.length) playPart(pp[0].measures, bars); }
+  const bars=[]; { const pp=partsOf(P); if(pp.length) playPart(pp[0].measures, bars, barLens(P)); }
   const segs=[{t:0,s:0,q:tempoQ()}];
   for(const br of bars) if(br.tempo){ const L=segs[segs.length-1]; segs.push({t:br.t, s:L.s+(br.t-L.t)*60/L.q, q:Math.max(20,Math.min(400,br.tempo))}); }
   const sec=t=>{ let L=segs[0]; for(const g of segs){ if(g.t<=t+1e-9) L=g; else break; } return L.s+(t-L.t)*60/L.q; };
@@ -5376,6 +5398,8 @@ function readWords(cs,i,n){
   let k=i+1, sp=false;
   while(k<n && cs[k]!==NL && cs[k]!==B(345) && isTxtCell(cs[k])){ if(cs[k]===SPACE) sp=true; k++; }
   if(sp && cs[k]===B(345) && (k+1>=n || cs[k+1]===SPACE || cs[k+1]===NL)) return {text:decodeText(cs,i+1,k), end:k+1, long:true};
+  // Matiz o regulador seguido del signo de octava 5 (4-6, que en texto es mayúscula): lo que sigue es música, no una palabra
+  { let q=i+1, w=''; while(q<n && LETTERS[cs[q]]!=null){ w+=LETTERS[cs[q]]; q++; } if(cs[q]===B(46) && (w==='c' || w==='d' || DYN[w])) return null; }
   // Una palabra con mayúscula o con letras propias del español
   k=i+1; let special=false;
   const ACCL=new Set([...'áéíóúüñ'].map(ch=>B(SP_TXT[ch])));
