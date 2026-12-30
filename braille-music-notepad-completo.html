@@ -4828,8 +4828,20 @@ $('#setupOk').addEventListener('click',setupAccept);
 
 // ---------- Reproducción ----------
 let actx=null, playing=null, playingEv=null;
-function getCtx(){ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); return actx; }
+function getCtx(){ if(!actx || actx.state==='closed') actx=new (window.AudioContext||window.webkitAudioContext)(); return actx; }
 
+// Contexto de audio en marcha: si el navegador o la tarjeta de sonido lo dejaron parado, se reanuda; si no responde, se crea otro
+// (las grabaciones ya descargadas sirven igual en el nuevo)
+async function liveCtx(){
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  for(let k=0;k<2;k++){
+    const ctx=getCtx();
+    try{ if(ctx.state!=='running') await Promise.race([ctx.resume(),wait(1500)]); }catch(e){}
+    if(ctx.state==='running'){ const a=ctx.currentTime; for(let q=0;q<10;q++){ await wait(40); if(ctx.currentTime>a) return ctx; } }
+    try{ ctx.close(); }catch(e){} actx=null;
+  }
+  return null;
+}
 // Instrumentos grabados. Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0), una nota cada tercera menor.
 // Resto: VSCO 2 Community Edition (Versilian Studios, CC0). Las notas sostenidas repiten en bucle su parte estable;
 // cada nota usa la grabación más cercana, afinada a su altura.
@@ -4863,14 +4875,16 @@ function voiceForPart(pid){
 }
 const SETS={};   // id → {state, promise, kind, list:[{root,buf,ls,le}]}
 let manifestP=null;
-function fetchSnd(f){ const e=self.ANOT_SND && self.ANOT_SND[f]; return e ? fetch(`data:${e[0]};base64,${e[1]}`) : fetch(f); }
+function fetchSnd(f){ const e=self.ANOT_SND && self.ANOT_SND[f]; return e ? fetch(`data:${e[0]};base64,${e[1]}`) : fetchLim(f); }
+async function fetchLim(f){ const get=async()=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),20000); try{ const r=await fetch(f,{signal:c.signal}); if(!r.ok) throw new Error(r.status); return new Response(await r.arrayBuffer()); } finally{ clearTimeout(t); } };
+  try{ return await get(); }catch(e){ return get(); } }
 function getManifest(){ if(self.ANOT_MANIFEST) return Promise.resolve(self.ANOT_MANIFEST); return manifestP || (manifestP=fetch('inst/manifest.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).catch(e=>{ manifestP=null; throw e; })); }
 function decode(ctx,ab){ return new Promise((res,rej)=>{ const pr=ctx.decodeAudioData(ab,res,rej); if(pr&&pr.then) pr.then(res,rej); }); }
 function loadSet(id){
   if(id==='synth') return Promise.resolve(true);
   const S=SETS[id] || (SETS[id]={state:'idle',promise:null,list:[],kind:'shot'});
   if(S.promise) return S.promise;
-  S.state='loading'; updateSoundStatus();
+  S.state='loading'; S.list=[]; updateSoundStatus();
   let ctx; try{ ctx=getCtx(); }catch(e){ S.state='error'; updateSoundStatus(); return Promise.resolve(false); }
   const job = id==='piano'
     ? Promise.resolve({kind:'piano', samples:(()=>{ const out=[], nm={0:'C',3:'Ds',6:'Fs',9:'A'}; for(let m=21;m<=108;m+=3) out.push({root:m,file:`samples/${nm[m%12]}${Math.floor(m/12)-1}.mp3`}); return out; })()})
@@ -4881,7 +4895,7 @@ function loadSet(id){
     return Promise.all(def.samples.map(async sm=>{
       try{ const r=await fetchSnd(sm.file); if(!r.ok) throw new Error(r.status); const buf=await decode(ctx,await r.arrayBuffer()); S.list.push({root:sm.root,buf,ls:sm.ls,le:sm.le}); }catch(e){}
     })).then(()=>def.samples.length);
-  }).then(n=>{ S.state = S.list.length && S.list.length>=Math.ceil(n*0.7) ? 'ready' : 'error'; S.list.sort((a,b)=>(a.root||0)-(b.root||0)); updateSoundStatus(); return S.state==='ready'; })
+  }).then(n=>{ S.state = S.list.length && S.list.length>=Math.ceil(n*0.7) ? 'ready' : 'error'; if(S.state==='error') S.promise=null; S.list.sort((a,b)=>(a.root||0)-(b.root||0)); updateSoundStatus(); return S.state==='ready'; })
     .catch(()=>{ S.state='error'; S.promise=null; updateSoundStatus(); return false; });
   return S.promise;
 }
@@ -4937,13 +4951,19 @@ function playSynthNote(ctx,dest,m,st,du,amp){
   g.gain.setValueAtTime(amp*0.45,st+Math.max(0.03,du-0.06)); g.gain.linearRampToValueAtTime(0,st+du);
   o1.start(st); o2.start(st); o1.stop(st+du+0.02); o2.stop(st+du+0.02); return [o1,o2];
 }
+// Resalta lo que suena cambiando solo esas celdas, sin volver a dibujar la hoja (redibujarla con cada nota corta el sonido)
+function markPlaying(){
+  sheetEl.querySelectorAll('.tok.playing').forEach(e=>e.classList.remove('playing'));
+  if(!playingRange) return;
+  for(let i=playingRange[0];i<playingRange[1];i++){ const c=sheetEl.querySelector(`.cell[data-i="${i}"]`), k=c&&c.closest('.tok'); if(k) k.classList.add('playing'); }
+}
 function stopPlay(){
   if(!playing) return; const pl=playing; playing=null;
-  pl.timers.forEach(clearTimeout);
+  clearInterval(pl.tick); pl.timers.forEach(clearTimeout);
   try{ const now=actx.currentTime; pl.master.gain.cancelScheduledValues(now); pl.master.gain.setValueAtTime(pl.master.gain.value,now); pl.master.gain.linearRampToValueAtTime(0,now+0.08); }catch(e){}
-  setTimeout(()=>pl.nodes.forEach(n=>{try{n.stop();}catch(e){}}),120);
+  setTimeout(()=>pl.nodes.forEach(n=>{try{n.x.stop();}catch(e){}}),120);
   playingRange=null; playingEv=null;
-  $('#playBtn').textContent='▶ Escuchar'; syncPlayMenu(); renderBraille(); highlightInk();
+  $('#playBtn').textContent='▶ Escuchar'; syncPlayMenu(); markPlaying(); highlightInk();
 }
 // ---------- Atajos de teclado (funcionan desde cualquier parte de la página) ----------
 const SHORTCUTS={
@@ -5124,7 +5144,7 @@ $('#playBtn').addEventListener('click',async()=>{
   if(playing){ stopPlay(); return; }
   if(starting) return;
   const seq=buildPlayback(P); if(!seq.length){ toast('No hay notas para escuchar'); return; }
-  let ctx; try{ ctx=getCtx(); ctx.resume&&ctx.resume(); }catch(e){ toast('El navegador no permite reproducir sonido'); return; }
+  try{ const c0=getCtx(); c0.resume&&c0.resume().catch(()=>{}); }catch(e){ toast('El navegador no permite reproducir sonido'); return; }
   // Sonido de cada parte; se descargan los que falten antes de empezar
   const vp={}; for(const it of seq){ const pid=it.ev.part||'main'; if(!vp[pid]) vp[pid]=voiceForPart(pid); }
   const need=[...new Set(Object.values(vp).map(v=>v[0]))].filter(id=>!setReady(id));
@@ -5132,6 +5152,8 @@ $('#playBtn').addEventListener('click',async()=>{
     starting=true; $('#playBtn').textContent='Cargando…'; toast('Cargando '+need.map(k=>VOICES[k].n.toLowerCase()).join(', '));
     await Promise.all(need.map(loadSet)); starting=false; $('#playBtn').textContent='▶ Escuchar';
   }
+  starting=true; const ctx=await liveCtx(); starting=false;
+  if(!ctx){ toast('El sonido no responde. Revisa la salida de audio de la computadora y pulsa Escuchar otra vez'); return; }
   const bpm=tempoQ(), q=60/bpm;
   const master=ctx.createGain(); master.gain.value=0.9;
   const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-12; comp.ratio.value=4;
@@ -5144,22 +5166,36 @@ $('#playBtn').addEventListener('click',async()=>{
     cin=countIn*full+pick; for(let p=0; p<cin-1e-6; p+=b) clicks.push({t:p, acc:Math.abs(p%full)<1e-6, cnt:true}); }
   const t0=ctx.currentTime+0.12+cin*q;   // las notas empiezan después de la cuenta
   const metro=ctx.createGain(); metro.gain.value=metroOn?1:0; metro.connect(master);
-  playing={timers:[],nodes:[],master,metro};
-  for(const c of clicks) playing.nodes.push(metroClick(ctx,master,ctx.currentTime+0.12+c.t*q,c.acc,0.5));
-  for(const c of metroBeats(bars)) playing.nodes.push(metroClick(ctx,metro,t0+TM.sec(c.t),c.acc,0.45));
+  // Los sonidos se preparan por tandas, unos segundos antes de sonar: una obra larga de una sola vez satura el audio
+  const LOOK=3, Q=[], now0=ctx.currentTime;
+  const keep=(n,end)=>{ if(n) for(const x of [].concat(n)) playing.nodes.push({x,end}); };
+  for(const c of clicks) Q.push({st:now0+0.12+c.t*q, go:st=>keep(metroClick(ctx,master,st,c.acc,0.5),st+1)});
+  for(const c of metroBeats(bars)) Q.push({st:t0+TM.sec(c.t), go:st=>keep(metroClick(ctx,metro,st,c.acc,0.45),st+1)});
   for(const it of seq){
-    const [vid,tr]=vp[it.ev.part||'main'], rec=vid!=='synth' && setReady(vid);
-    const st=t0+TM.sec(it.t), du=Math.max(0.05,(TM.sec(it.t+it.dur)-TM.sec(it.t))*(it.snd??1));
+    const st0=t0+TM.sec(it.t), du=Math.max(0.05,(TM.sec(it.t+it.dur)-TM.sec(it.t))*(it.snd??1));
     const amp=(it.amp??1)/Math.sqrt(Math.max(1,it.midis.length))*partGain;
-    for(const m of it.midis){
-      const n=playVoice(ctx,master,rec?vid:'synth',m+tr,st,du,rec?Math.min(1.6,amp):amp*(vid==='synth'?1:0.55));
-      if(n) playing.nodes.push(...[].concat(n));
-    }
-    const tok=it.ev.tok; if(it.noHL) continue;
-    playing.timers.push(setTimeout(()=>{ if(!playing) return; playingRange=[tok.start, it.ev.cellEnd??tok.end]; playingEv=it.ev; renderBraille(); highlightInk(); }, (st-ctx.currentTime)*1000));
+    Q.push({st:st0, go:st=>{
+      const [vid,tr]=vp[it.ev.part||'main'], rec=vid!=='synth' && setReady(vid);
+      for(const m of it.midis) keep(playVoice(ctx,master,rec?vid:'synth',m+tr,st,du,rec?Math.min(1.6,amp):amp*(vid==='synth'?1:0.55)), st+du+3);
+      const tok=it.ev.tok; if(it.noHL) return;
+      playing.timers.push(setTimeout(()=>{ if(!playing) return; playingRange=[tok.start, it.ev.cellEnd??tok.end]; playingEv=it.ev; markPlaying(); highlightInk(); }, Math.max(0,(st-ctx.currentTime)*1000)));
+    }});
   }
-  const endT=Math.max(...seq.map(s=>s.t+s.dur));
-  playing.timers.push(setTimeout(stopPlay,((t0+TM.sec(endT))-ctx.currentTime)*1000+500));
+  Q.sort((a,b)=>a.st-b.st);
+  const endS=t0+TM.sec(Math.max(...seq.map(s=>s.t+s.dur)));
+  const me=playing={timers:[],nodes:[],master,metro,tick:0}; let qi=0, lastT=-1, stuck=0;
+  const tick=()=>{
+    if(playing!==me) return; const now=ctx.currentTime;
+    // Si el audio se para solo (cambio de altavoz o auriculares, suspensión…), se reanuda; si no vuelve, se avisa
+    if(now===lastT){ stuck++; if(ctx.state!=='running' && ctx.state!=='closed') ctx.resume().catch(()=>{});
+      if(stuck>=16){ stopPlay(); try{ ctx.close(); }catch(e){} if(actx===ctx) actx=null; toast('El sonido se interrumpió. Pulsa Escuchar otra vez'); return; } }
+    else stuck=0;
+    lastT=now;
+    me.nodes=me.nodes.filter(n=>n.end>now);
+    while(qi<Q.length && Q[qi].st<now+LOOK){ const x=Q[qi++]; if(x.st>now-0.25) x.go(Math.max(x.st,now)); }
+    if(now>endS+0.5) stopPlay();
+  };
+  tick(); me.tick=setInterval(tick,250);
   $('#playBtn').textContent='■ Detener'; syncPlayMenu();
 });
 $('#instrument').addEventListener('change',e=>{ setSound(e.target.value); announce('Sonido: '+VOICES[sound].n.toLowerCase()); });
