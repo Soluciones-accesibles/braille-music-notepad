@@ -507,8 +507,8 @@ dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
       </li>
       <li role="none"><button class="mb" role="menuitem" id="mbTools" aria-haspopup="menu" aria-expanded="false" aria-controls="mnTools" aria-keyshortcuts="Alt+H" tabindex="-1"><span><u>H</u>erramientas</span></button>
         <ul class="menu" role="menu" id="mnTools" aria-label="Herramientas" hidden>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="chkNext" aria-keyshortcuts="F7"><span class="chk"></span>Revisar: aviso siguiente<span class="sc">F7</span></button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="chkPrev" aria-keyshortcuts="Shift+F7"><span class="chk"></span>Revisar: aviso anterior<span class="sc">Mayús+F7</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="chkNext" aria-keyshortcuts="F8"><span class="chk"></span>Revisar: aviso siguiente<span class="sc">F8</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="chkPrev" aria-keyshortcuts="Shift+F8"><span class="chk"></span>Revisar: aviso anterior<span class="sc">Mayús+F8</span></button></li>
         </ul>
       </li>
       <li role="none"><button class="mb" role="menuitem" id="mbHelp" aria-haspopup="menu" aria-expanded="false" aria-controls="mnHelp" aria-keyshortcuts="Alt+Y" tabindex="-1"><span>A<u>y</u>uda</span></button>
@@ -832,7 +832,7 @@ dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
       <h4>Revisar</h4>
       <ul>
         <li>Debajo de la partitura aparecen los avisos: compases que no suman lo que pide el compás, signos sin cerrar, signos de octava que faltan, el punto 3 que falta después de una expresión y otros errores frecuentes. Cada aviso cita el párrafo del Music Braille Code 2015 que lo respalda.</li>
-        <li><kbd>F7</kbd> lleva el cursor al aviso siguiente y lo lee; <kbd>Mayús</kbd> + <kbd>F7</kbd> al anterior. Después del aviso se dice en qué celda quedó el cursor, para corregir ahí mismo.</li>
+        <li><kbd>F8</kbd> lleva el cursor al aviso siguiente y lo lee; <kbd>Mayús</kbd> + <kbd>F8</kbd> al anterior. Después del aviso se dice en qué celda quedó el cursor, para corregir ahí mismo.</li>
         <li>En la lista de avisos, debajo de la hoja, cada aviso es un botón: con <kbd>Enter</kbd> (o un clic) el cursor va al lugar del aviso y el foco vuelve a la hoja.</li>
       </ul>
       <h4>Archivos</h4>
@@ -902,7 +902,7 @@ dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
         <tr><td>Ctrl + Mayús + E</td><td>Escribir en braille la armadura, el compás y el tempo (Enter los aplica, Escape cancela)</td></tr>
         <tr><td>Ctrl + Mayús + M</td><td>Activar o desactivar el metrónomo (también durante la reproducción)</td></tr>
         <tr><td>Alt + R</td><td>Menú Reproducción: escuchar, tempo, instrumento, metrónomo y cuenta de inicio</td></tr>
-        <tr><td>F7 · Mayús + F7</td><td>Aviso siguiente · anterior</td></tr>
+        <tr><td>F8 · Mayús + F8</td><td>Aviso siguiente · anterior</td></tr>
         <tr><td>F1</td><td>Instrucciones de uso</td></tr>
       </tbody></table>
 
@@ -5367,7 +5367,7 @@ TOPS.forEach((t,i)=>{
 document.addEventListener('pointerdown',e=>{ altArmed=false; if(!e.target.closest('#menubar')) closeMenus(); },true);
 $('#menubar').addEventListener('focusout',e=>{ if(!$('#menubar').contains(e.relatedTarget)) setTimeout(()=>{ if(!$('#menubar').contains(document.activeElement)) closeMenus(); },0); });
 
-// Teclas globales: F10, Alt solo, Alt + letra, F1, F7, Ctrl+O, Ctrl+G
+// Teclas globales: F10, Alt solo, Alt + letra, F1, F8 (como en el Transcriptor; F7 sigue valiendo), Ctrl+O, Ctrl+G
 let altArmed=false;
 function toggleMenubar(){
   if($('#menubar').contains(document.activeElement)){ closeMenus(); backFromMenu(); announce('Hoja de trabajo'); }
@@ -5382,7 +5382,7 @@ document.addEventListener('keydown',e=>{
   if(e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && ACCEL[e.code]){ e.preventDefault(); e.stopPropagation(); openMenu($(ACCEL[e.code]),'first'); return; }
   if(e.key==='F1' && !e.ctrlKey && !e.altKey){ e.preventDefault(); e.stopPropagation(); rememberFocus(); openHelp('hUse'); return; }
   if(e.key==='F9' && !e.ctrlKey && !e.altKey && !e.metaKey){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) toggleRefKey(); return; }
-  if(e.key==='F7' && !e.ctrlKey && !e.altKey){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) gotoWarn(e.shiftKey?-1:1); return; }
+  if((e.key==='F8' || e.key==='F7') && !e.ctrlKey && !e.altKey){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) gotoWarn(e.shiftKey?-1:1); return; }
   if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyO'){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) $('#openAny').click(); return; }  // atajo anterior: abre el mismo cuadro
   if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyI'){ e.preventDefault(); e.stopPropagation(); rememberFocus(); closeMenus(); if(!e.repeat) openParts(); return; }   // la I sola es la corchea la (2-4) en la línea braille
   if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyS'){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) saveBmn(true); return; }
