@@ -12,7 +12,7 @@ Usar sin conexión: descarga `braille-music-notepad-completo.html`, que trae los
 
 - **Escritura braille** con seis teclas, desde la línea braille o insertando signos desde el cuadro de signos (F9), organizado por categorías: notas, cabezas de nota, silencios, octavas, alteraciones, compás, claves, intervalos, barras, repeticiones y saltos, dinámicas, articulación, adornos, digitación (teclado y guitarra), partes, percusión y batería, y más.
 - **Lectura accesible** celda por celda: nombre del signo, puntos, nombre y puntos, o solo el sonido de las notas.
-- **Revisión** de la escritura con avisos (F8 lleva al lugar de cada uno).
+- **Revisión** de la escritura con avisos (F8 abre cada aviso y lleva a su lugar) y escucha del compás del cursor (F2).
 - **Partitura en tinta** al momento, con letra, análisis armónico, bajo cifrado, guías de ensayo y textos.
 - **Reproducción** con piano, cuerdas, vientos, arpa, timbales y batería, con metrónomo y cuenta de inicio.
 - **Formatos:** trabajo propio `.bmn`; braille `.brf`, `.bra` y texto Unicode `.txt`; MusicXML, PDF de la partitura en tinta, LilyPond, MIDI y MP3 (Archivo › Exportar). Archivo › Abrir (Ctrl+O) abre `.bmn`, `.bra`, `.brf` y MusicXML desde un solo cuadro.

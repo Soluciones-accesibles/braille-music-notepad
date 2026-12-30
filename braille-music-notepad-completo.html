@@ -494,6 +494,8 @@ dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
       <li role="none"><button class="mb" role="menuitem" id="mbPlay" aria-haspopup="menu" aria-expanded="false" aria-controls="mnPlay" aria-keyshortcuts="Alt+R" tabindex="-1"><span><u>R</u>eproducción</span></button>
         <ul class="menu" role="menu" id="mnPlay" aria-label="Reproducción" hidden>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="play" aria-keyshortcuts="Control+Shift+R"><span class="chk"></span><span id="playLbl">Escuchar</span><span class="sc">Ctrl+Mayús+R</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="playMeas" aria-keyshortcuts="F2"><span class="chk"></span>Tocar el compás del cursor, solo esa mano o parte<span class="sc">F2</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="playMeasAll" aria-keyshortcuts="Shift+F2"><span class="chk"></span>Tocar el compás del cursor, todas las partes<span class="sc">Mayús+F2</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="tempo"><span class="chk"></span>Tempo…</button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="sndPick"><span class="chk"></span>Instrumento…<span class="sc" id="sndName">Piano de cola</span></button></li>
           <li role="separator"></li>
@@ -670,6 +672,13 @@ dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
       <div class="dlg-actions"><button class="btn primary" value="yes">Crear</button><button class="btn" value="no" formnovalidate>Cancelar</button></div>
     </form>
   </dialog>
+  <dialog id="dlgWarn" class="small" aria-labelledby="warnT" aria-describedby="warnD">
+    <form method="dialog">
+      <div class="dlg-head"><h2 id="warnT">Avisos</h2></div>
+      <div class="dlg-body"><p id="warnD" class="doc-note" aria-live="polite"></p></div>
+      <div class="dlg-actions"><button class="btn primary" value="go" id="warnGo">Ir al error</button><button class="btn" type="button" id="warnNextBtn">Aviso siguiente</button><button class="btn" type="button" id="warnPrevBtn">Aviso anterior</button><button class="btn" value="no" id="warnClose">Cerrar</button></div>
+    </form>
+  </dialog>
   <dialog id="dlgNew" class="small" aria-labelledby="newT" aria-describedby="newD">
     <div class="dlg-head"><h2 id="newT">Hoja nueva</h2></div>
     <div class="dlg-body"><p id="newD">¿Borrar toda la hoja y los datos de la obra? Si te arrepientes, Edición › Deshacer (<kbd>Ctrl</kbd> + <kbd>Z</kbd>) recupera la hoja.</p></div>
@@ -832,7 +841,8 @@ dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
       <h4>Revisar</h4>
       <ul>
         <li>Debajo de la partitura aparecen los avisos: compases que no suman lo que pide el compás, signos sin cerrar, signos de octava que faltan, el punto 3 que falta después de una expresión y otros errores frecuentes. Cada aviso cita el párrafo del Music Braille Code 2015 que lo respalda.</li>
-        <li><kbd>F8</kbd> lleva el cursor al aviso siguiente y lo lee; <kbd>Mayús</kbd> + <kbd>F8</kbd> al anterior. Después del aviso se dice en qué celda quedó el cursor, para corregir ahí mismo.</li>
+        <li><kbd>F8</kbd> abre un cuadro con el aviso. El botón «Ir al error» deja el cursor en ese lugar de la hoja, para corregir ahí mismo. Dentro del cuadro, <kbd>F8</kbd> pasa al aviso siguiente y <kbd>Mayús</kbd> + <kbd>F8</kbd> al anterior; <kbd>Escape</kbd> lo cierra.</li>
+        <li><kbd>F2</kbd> toca el compás donde está el cursor, solo la mano o la parte de ese renglón; <kbd>Mayús</kbd> + <kbd>F2</kbd>, todas las partes. <kbd>Escape</kbd> detiene la reproducción.</li>
         <li>En la lista de avisos, debajo de la hoja, cada aviso es un botón: con <kbd>Enter</kbd> (o un clic) el cursor va al lugar del aviso y el foco vuelve a la hoja.</li>
       </ul>
       <h4>Archivos</h4>
@@ -897,6 +907,8 @@ dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
         <tr><td>Ctrl + Mayús + D</td><td>Escribir o cambiar el título (Formato › Datos de la obra)</td></tr>
         <tr><td>Alt + O</td><td>Menú Formato: instrumentos, datos de la obra (título, compositor…), lo que se inserta en la música (letra, guía de ensayo, análisis armónico, bajo cifrado…), forma de la transcripción y papel</td></tr>
         <tr><td>Ctrl + Mayús + R (o P)</td><td>Escuchar o detener</td></tr>
+        <tr><td>F2 · Mayús + F2</td><td>Tocar el compás del cursor: solo esa mano o parte · todas las partes</td></tr>
+        <tr><td>Escape</td><td>Detener la reproducción</td></tr>
         <tr><td>Ctrl + Mayús + F y una letra</td><td>Con el cursor en una nota: escribe debajo la digitación de la mano derecha de la guitarra (p, i, m, a, c; x = ch). Retroceso la borra</td></tr>
         <tr><td>Ctrl + Mayús + I</td><td>Instrumentos de la partitura: agregar, quitar y cambiar el orden</td></tr>
         <tr><td>Ctrl + Mayús + E</td><td>Escribir en braille la armadura, el compás y el tempo (Enter los aplica, Escape cancela)</td></tr>
@@ -2447,7 +2459,7 @@ function playPart(measures, bars, lens){
       pedEnd();
     }
     const al=lens && lens[bi++], adv=al ? al.adv : (mLen + fx.reduce((s,f)=>s+f.x,0))/16;
-    if(bars){ tmNow=m.time||tmNow||[4,4]; bars.push({t, len:al?al.len:mLen/16, adv, time:tmNow, tempo:m.tempo||null}); }
+    if(bars){ tmNow=m.time||tmNow||[4,4]; bars.push({t, len:al?al.len:mLen/16, adv, time:tmNow, tempo:m.tempo||null, m}); }
     t += adv;
   }
   if(ped.on) pedRel(t);
@@ -4968,7 +4980,7 @@ function stopPlay(){
 // ---------- Atajos de teclado (funcionan desde cualquier parte de la página) ----------
 const SHORTCUTS={
   KeyH:()=>{ sheetEl.focus(); announce('Hoja de trabajo'); },
-  KeyP:()=>{ $('#playBtn').click(); announce(playing?'Reproduciendo':'Reproducción detenida'); },
+  KeyP:()=>{ const was=!!playing; $('#playBtn').click(); announce(was?'Reproducción detenida':(starting||playing)?'Reproduciendo':'No hay notas para escuchar'); },
   KeyR:()=>SHORTCUTS.KeyP(),
   KeyD:()=>openIns('title'),
   KeyL:()=>nextReadMode(),
@@ -5140,10 +5152,39 @@ function setCountIn(n){ countIn=n; try{ localStorage.setItem(STORE+'-countin',St
   announce(n===0?'Sin cuenta de inicio':n===1?'Cuenta de inicio de un compás':'Cuenta de inicio de dos compases'); }
 function syncMetroMenu(){ setCheck('metro',metroOn); [0,1,2].forEach(n=>setCheck('cnt'+n,countIn===n)); }
 let starting=false;
-$('#playBtn').addEventListener('click',async()=>{
-  if(playing){ stopPlay(); return; }
+$('#playBtn').addEventListener('click',()=>{ if(playing) stopPlay(); else startPlay(null); });
+// Compás donde está el cursor: el de su palabra braille; en un espacio o al final del renglón, el de la palabra anterior
+function measureAtCaret(){
+  if(!cells.length) return null;
+  let i=Math.max(0,Math.min(cells.length-1,curIdx())), a=i, b=i;
+  if(cells[i]===NL && i>0 && cells[i-1]!==NL) i--;
+  a=i; while(a>0 && cells[a-1]!==NL) a--; b=i; while(b<cells.length && cells[b]!==NL) b++;
+  const all=[]; for(const p of partsOf(P)) for(const m of p.measures) for(const e of m.evs) if(e.tok && e.tok.start>=a && e.tok.start<b) all.push({at:e.tok.start,p,m});
+  if(!all.length) return null;
+  all.sort((x,y)=>x.at-y.at);
+  let w=i; while(w>a && cells[w]===SPACE) w--;
+  if(cells[w]===SPACE) return all[0];
+  let ws=w, we=w; while(ws>a && cells[ws-1]!==SPACE) ws--; while(we<b && cells[we]!==SPACE) we++;
+  const inW=all.filter(x=>x.at>=ws && x.at<we);
+  return inW.filter(x=>x.at<=w).pop() || inW[0] || all.find(x=>x.at>=we) || all[all.length-1];
+}
+// F2: suena el compás del cursor, solo la mano o la parte de ese renglón; con Mayúsculas, todas las partes (como en el Transcriptor)
+function playMeasure(all){
+  if(playing) stopPlay();
+  if(!cells.length){ announce('La hoja está vacía'); return; }
+  const h=measureAtCaret(); if(!h){ announce('El cursor no está en un compás'); return; }
+  const bars=[]; playPart(h.p.measures,bars,barLens(P));
+  const br=bars.find(x=>x.m===h.m); if(!br){ announce('Este compás no suena en la reproducción'); return; }
+  startPlay({a:br.t, b:br.t+br.adv, part:all?null:h.p.id, no:h.m.no});
+}
+async function startPlay(R){
   if(starting) return;
-  const seq=buildPlayback(P); if(!seq.length){ toast('No hay notas para escuchar'); return; }
+  let seq=buildPlayback(P); if(!seq.length){ toast('No hay notas para escuchar'); return; }
+  if(R){
+    // El compás exacto: lo ligado desde el anterior suena desde su comienzo, y nada pasa de su final
+    seq=seq.filter(x=>!R.part || (x.ev.part||'main')===R.part).map(x=>{ const from=Math.max(R.a,x.t), to=Math.min(R.b,x.t+x.dur); return to-from>1e-3 ? {...x,t:from,dur:to-from,noHL:x.noHL||x.t<R.a-1e-6} : null; }).filter(Boolean);
+    if(!seq.some(x=>x.midis.length)){ announce(`Compás ${R.no}: silencio`); return; }
+  }
   try{ const c0=getCtx(); c0.resume&&c0.resume().catch(()=>{}); }catch(e){ toast('El navegador no permite reproducir sonido'); return; }
   // Sonido de cada parte; se descargan los que falten antes de empezar
   const vp={}; for(const it of seq){ const pid=it.ev.part||'main'; if(!vp[pid]) vp[pid]=voiceForPart(pid); }
@@ -5162,15 +5203,15 @@ $('#playBtn').addEventListener('click',async()=>{
   // Compases tal como se tocan (con repeticiones y saltos), para el metrónomo y la cuenta de inicio
   const TM=timeMapOf(P), bars=TM.bars;
   let cin=0; const clicks=[];
-  if(countIn && bars.length){ const {full,b}=beatOf(bars[0].time), pick=bars[0].len<full-1e-6 ? full-bars[0].len : 0;
+  if(!R && countIn && bars.length){ const {full,b}=beatOf(bars[0].time), pick=bars[0].len<full-1e-6 ? full-bars[0].len : 0;
     cin=countIn*full+pick; for(let p=0; p<cin-1e-6; p+=b) clicks.push({t:p, acc:Math.abs(p%full)<1e-6, cnt:true}); }
-  const t0=ctx.currentTime+0.12+cin*q;   // las notas empiezan después de la cuenta
+  const t0=ctx.currentTime+0.12+cin*q-(R?TM.sec(R.a):0);   // las notas empiezan después de la cuenta
   const metro=ctx.createGain(); metro.gain.value=metroOn?1:0; metro.connect(master);
   // Los sonidos se preparan por tandas, unos segundos antes de sonar: una obra larga de una sola vez satura el audio
   const LOOK=3, Q=[], now0=ctx.currentTime;
   const keep=(n,end)=>{ if(n) for(const x of [].concat(n)) playing.nodes.push({x,end}); };
   for(const c of clicks) Q.push({st:now0+0.12+c.t*q, go:st=>keep(metroClick(ctx,master,st,c.acc,0.5),st+1)});
-  for(const c of metroBeats(bars)) Q.push({st:t0+TM.sec(c.t), go:st=>keep(metroClick(ctx,metro,st,c.acc,0.45),st+1)});
+  for(const c of metroBeats(bars)) if(!R || (c.t>=R.a-1e-6 && c.t<R.b-1e-6)) Q.push({st:t0+TM.sec(c.t), go:st=>keep(metroClick(ctx,metro,st,c.acc,0.45),st+1)});
   for(const it of seq){
     const st0=t0+TM.sec(it.t), du=Math.max(0.05,(TM.sec(it.t+it.dur)-TM.sec(it.t))*(it.snd??1));
     const amp=(it.amp??1)/Math.sqrt(Math.max(1,it.midis.length))*partGain;
@@ -5197,7 +5238,7 @@ $('#playBtn').addEventListener('click',async()=>{
   };
   tick(); me.tick=setInterval(tick,250);
   $('#playBtn').textContent='■ Detener'; syncPlayMenu();
-});
+}
 $('#instrument').addEventListener('change',e=>{ setSound(e.target.value); announce('Sonido: '+VOICES[sound].n.toLowerCase()); });
 $('#instrument').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key==='Escape'){ e.preventDefault(); sheetEl.focus({preventScroll:true}); announce('Hoja de trabajo'); } });
 
@@ -5260,25 +5301,43 @@ function warnList(){
     .filter(w=>w.at!=null && w.at>=0 && w.at<cells.length).sort((x,y)=>x.at-y.at);
 }
 // Lleva el cursor al lugar de un aviso y dice el aviso y lo que hay en esa celda
-function goToCell(at, msg){
+function goToCell(at, msg, inBrl){
   caret=Math.max(0,Math.min(cells.length,at)); navOn=true; renderBraille(); updateStatus(); highlightInk();
-  sheetEl.focus({preventScroll:true});
+  (inBrl?brlEl:sheetEl).focus({preventScroll:true});
   const c=sheetEl.querySelector('.cell.caret,.eol.caret'); if(c) try{ c.scrollIntoView({block:'nearest'}); }catch(e){}
   const here = caret<cells.length ? cellSpeech(caret, readMode==='dots'||readMode==='sound' ? 'name' : readMode) : '';
   announce(String(msg).replace(/\.\s*$/,'')+(here?'. Cursor en: '+here:'.'));
 }
 $('#warns').addEventListener('click',e=>{ if(e.target.closest('.wall')){ warnsAll=!warnsAll; updateStatus(); $('#warns .wall').focus(); return; } const b=e.target.closest('.wgo'); if(!b) return; const L=warnList(), at=Number(b.dataset.at), w=L.find(x=>x.at===at);
   goToCell(at, w ? w.text : b.textContent); });
-function gotoWarn(dir){
-  closeMenus(); sheetEl.focus({preventScroll:true});
-  const L=warnList();
-  if(!L.length){ announce(P.warnings.length ? P.warnings[0].text : 'No hay avisos en la hoja'); return; }
-  const cur=curIdx(); let w, wrap=false;
-  if(dir>0){ w=L.find(x=>x.at>cur); if(!w){ w=L[0]; wrap=true; } }
-  else { w=[...L].reverse().find(x=>x.at<cur); if(!w){ w=L[L.length-1]; wrap=true; } }
-  const n=L.indexOf(w)+1;
-  goToCell(w.at, L.length===1 ? `Único aviso. ${w.text}` : `${wrap?(dir>0?'Desde el principio. ':'Desde el final. '):''}Aviso ${n} de ${L.length}. ${w.text}`);
+// F8 abre un cuadro con el aviso, como en el Transcriptor; «Ir al error» deja el cursor en su lugar de la hoja. Dentro del cuadro,
+// F8 y Mayús + F8 pasan al siguiente y al anterior, y el texto se vuelve a leer porque es una zona activa
+let warnShown=null, warnL=[], warnI=0;
+function warnAll(){ const L=warnList(); return P.warnings.filter(w=>!L.some(x=>x.text===w.text)).map(w=>({at:null,text:w.text})).concat(L); }
+function showWarn(i){
+  const n=warnL.length; warnI=(i+n)%n; const w=warnShown=warnL[warnI], go=$('#warnGo'), had=document.activeElement===go;
+  $('#warnD').textContent=`Aviso ${warnI+1} de ${n}. ${w.text}${w.at!=null && !/^(Sugerencia \()?celda \d/i.test(w.text) ? ` Celda ${w.at+1}.` : ''}`;
+  go.hidden=w.at==null; if(had && go.hidden) $(n>1?'#warnNextBtn':'#warnClose').focus();
 }
+function gotoWarn(dir){
+  const back=document.activeElement===brlEl ? brlEl : null;
+  closeMenus(); warnL=warnAll();
+  if(!warnL.length){ sheetEl.focus({preventScroll:true}); warnShown=null; announce('No hay avisos en la hoja'); return; }
+  // Sigue desde el último aviso visto; si ya se corrigió, desde el cursor
+  let i=warnShown ? warnL.findIndex(x=>x.at===warnShown.at && x.text===warnShown.text) : -1;
+  if(i>=0) i+=dir;
+  else if(!warnShown || caret===0) i=dir>0?0:-1;
+  else if(dir>0){ i=warnL.findIndex(x=>x.at!=null && x.at>=curIdx()); if(i<0) i=0; }
+  else { i=warnL.length-1; while(i>=0 && (x=>x.at!=null && x.at>=curIdx())(warnL[i])) i--; }
+  $('#warnNextBtn').hidden=$('#warnPrevBtn').hidden=warnL.length<2;
+  showWarn(i); $('#dlgWarn').returnValue=''; openDialog($('#dlgWarn')); if(back) dlgReturn=back;
+}
+$('#warnNextBtn').addEventListener('click',()=>showWarn(warnI+1));
+$('#warnPrevBtn').addEventListener('click',()=>showWarn(warnI-1));
+$('#dlgWarn').addEventListener('keydown',e=>{ if(e.key!=='F8' && e.key!=='F7') return; e.preventDefault(); if(!e.repeat && warnL.length>1) showWarn(warnI+(e.shiftKey?-1:1)); });
+$('#dlgWarn').addEventListener('close',()=>{ const w=warnL[warnI]; if($('#dlgWarn').returnValue!=='go' || !w || w.at==null) return;
+  if(dlgReturn!==brlEl) dlgReturn=sheetEl;
+  setTimeout(()=>goToCell(w.at,'Lugar del error',dlgReturn===brlEl),0); });
 
 // Diálogos
 let dlgReturn=null;
@@ -5313,7 +5372,7 @@ const COMMANDS={
   goSheet:[()=>{ sheetEl.focus(); announce('Hoja de trabajo'); },1], goRef:[goRef,1],
   thAuto:[()=>setTheme('auto'),0], thLight:[()=>setTheme('light'),0], thDark:[()=>setTheme('dark'),0], thHcD:[()=>setTheme('hcd'),0], thHcL:[()=>setTheme('hcl'),0],
   zm100:[()=>setZoom(100),0], zm125:[()=>setZoom(125),0], zm150:[()=>setZoom(150),0], zm200:[()=>setZoom(200),0],
-  play:[()=>{ $('#playBtn').click(); announce(playing?'Reproduciendo':'Reproducción detenida'); },0],
+  play:[()=>{ const was=!!playing; $('#playBtn').click(); announce(was?'Reproducción detenida':(starting||playing)?'Reproduciendo':'No hay notas para escuchar'); },0], playMeas:[()=>playMeasure(false),0], playMeasAll:[()=>playMeasure(true),0],
   tempo:[()=>{ const t=$('#tempo'); t.focus(); t.select(); },1], metro:[()=>setMetro(!metroOn),0], cnt0:[()=>setCountIn(0),0], cnt1:[()=>setCountIn(1),0], cnt2:[()=>setCountIn(2),0],
   vSound:[toggleSound,0],
   rdName:[()=>setReadMode('name'),0], rdDots:[()=>setReadMode('dots'),0], rdBoth:[()=>setReadMode('both'),0], rdSound:[()=>setReadMode('sound'),0], rdNext:[nextReadMode,0],
@@ -5382,6 +5441,9 @@ document.addEventListener('keydown',e=>{
   if(e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && ACCEL[e.code]){ e.preventDefault(); e.stopPropagation(); openMenu($(ACCEL[e.code]),'first'); return; }
   if(e.key==='F1' && !e.ctrlKey && !e.altKey){ e.preventDefault(); e.stopPropagation(); rememberFocus(); openHelp('hUse'); return; }
   if(e.key==='F9' && !e.ctrlKey && !e.altKey && !e.metaKey){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) toggleRefKey(); return; }
+  if(e.key==='F2' && !e.ctrlKey && !e.altKey && !e.metaKey){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) playMeasure(e.shiftKey); return; }
+  // Escape detiene la reproducción, si no hay antes algo que cancelar (selección, encabezado, digitación, menú)
+  if(e.key==='Escape' && playing && selAnchor==null && !hdrEdit && !rhfMode && [sheetEl,brlEl,document.body,$('#playBtn')].includes(document.activeElement)){ e.preventDefault(); e.stopPropagation(); stopPlay(); announce('Reproducción detenida'); return; }
   if((e.key==='F8' || e.key==='F7') && !e.ctrlKey && !e.altKey){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) gotoWarn(e.shiftKey?-1:1); return; }
   if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyO'){ e.preventDefault(); e.stopPropagation(); closeMenus(); if(!e.repeat) $('#openAny').click(); return; }  // atajo anterior: abre el mismo cuadro
   if((e.ctrlKey||e.metaKey) && !e.altKey && e.shiftKey && e.code==='KeyI'){ e.preventDefault(); e.stopPropagation(); rememberFocus(); closeMenus(); if(!e.repeat) openParts(); return; }   // la I sola es la corchea la (2-4) en la línea braille
