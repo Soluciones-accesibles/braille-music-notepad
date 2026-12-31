@@ -899,7 +899,7 @@ dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
         <tr><td>Ctrl + G</td><td>Exportar MusicXML</td></tr>
         <tr><td>Ctrl + Mayús + G</td><td>Exportar a LilyPond</td></tr>
         <tr><td>Ctrl + Z · Ctrl + Y</td><td>Deshacer · rehacer (también Ctrl + Mayús + Z)</td></tr>
-        <tr><td>Ctrl + flecha derecha o izquierda</td><td>En la hoja: ir al compás siguiente o anterior y decir su número</td></tr>
+        <tr><td>Ctrl + flecha derecha o izquierda</td><td>En la hoja: ir al compás siguiente o anterior y decir su número (y la mano o el instrumento, cuando cambia)</td></tr>
         <tr><td>Mayús + flechas, Inicio o Fin</td><td>Seleccionar celdas en la hoja; Ctrl + A selecciona todo y Escape quita la selección</td></tr>
         <tr><td>Ctrl + X · Ctrl + C · Ctrl + V</td><td>Cortar · copiar · pegar las celdas seleccionadas de la hoja (menú Edición)</td></tr>
         <tr><td>Ctrl + Mayús + H</td><td>Ir a la hoja de trabajo</td></tr>
@@ -3803,7 +3803,7 @@ function measureStops(){
     if(at===Infinity) continue;
     let i=at; while(i>0 && cells[i-1]!==SPACE && cells[i-1]!==NL) i--;
     if(seen.has(i)) i=at; if(seen.has(i)) continue;
-    seen.add(i); out.push({at:i, no:m.no});
+    seen.add(i); out.push({at:i, no:m.no, pid:p.id});
   }
   return out.sort((x,y)=>x.at-y.at);
 }
@@ -3811,10 +3811,12 @@ function measureStops(){
 function measureMove(dir){
   const L=measureStops(); if(!L.length) return false;
   const to=dir>0 ? L.find(x=>x.at>caret) : L.filter(x=>x.at<caret).pop();
+  // La mano o el instrumento se dicen solo cuando cambian respecto de donde estaba el cursor
+  const from=L.filter(x=>x.at<=caret).pop(), nm=to && partsOf(P).length>1 && !(from && from.pid===to.pid) ? partInfo(to.pid).name.replace(/ \(intervalos.*\)$/,'') : '';
   caret=to ? to.at : dir>0 ? cells.length : 0; selAnchor=null; navOn=true;
   renderBraille(); updateStatus(); highlightInk();
   const c=sheetEl.querySelector('.cell.caret,.eol.caret'); if(c) try{ c.scrollIntoView({block:'nearest'}); }catch(e){}
-  announce(to ? `Compás ${to.no}` : dir>0 ? 'Final de la partitura' : 'Inicio de la partitura');
+  announce(to ? `Compás ${to.no}${nm?', '+nm[0].toLowerCase()+nm.slice(1):''}` : dir>0 ? 'Final de la partitura' : 'Inicio de la partitura');
   return true;
 }
 const sheetKeyDown=e=>{
