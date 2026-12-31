@@ -842,6 +842,7 @@ dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
       <ul>
         <li>Debajo de la partitura aparecen los avisos: compases que no suman lo que pide el compás, signos sin cerrar, signos de octava que faltan, el punto 3 que falta después de una expresión y otros errores frecuentes. Cada aviso cita el párrafo del Music Braille Code 2015 que lo respalda.</li>
         <li><kbd>F8</kbd> abre un cuadro con el aviso. El botón «Ir al error» deja el cursor en ese lugar de la hoja, para corregir ahí mismo. Dentro del cuadro, <kbd>F8</kbd> pasa al aviso siguiente y <kbd>Mayús</kbd> + <kbd>F8</kbd> al anterior; <kbd>Escape</kbd> lo cierra.</li>
+        <li><kbd>Ctrl</kbd> + flecha derecha o izquierda lleva el cursor al compás siguiente o anterior y dice su número. Se combina bien con <kbd>F2</kbd> para escucharlo.</li>
         <li><kbd>F2</kbd> toca el compás donde está el cursor, solo la mano o la parte de ese renglón; <kbd>Mayús</kbd> + <kbd>F2</kbd>, todas las partes. <kbd>Escape</kbd> detiene la reproducción.</li>
         <li>En la lista de avisos, debajo de la hoja, cada aviso es un botón: con <kbd>Enter</kbd> (o un clic) el cursor va al lugar del aviso y el foco vuelve a la hoja.</li>
       </ul>
@@ -898,6 +899,7 @@ dialog.wide{max-width:min(760px,calc(100vw / var(--z,1) - 32px))}
         <tr><td>Ctrl + G</td><td>Exportar MusicXML</td></tr>
         <tr><td>Ctrl + Mayús + G</td><td>Exportar a LilyPond</td></tr>
         <tr><td>Ctrl + Z · Ctrl + Y</td><td>Deshacer · rehacer (también Ctrl + Mayús + Z)</td></tr>
+        <tr><td>Ctrl + flecha derecha o izquierda</td><td>En la hoja: ir al compás siguiente o anterior y decir su número</td></tr>
         <tr><td>Mayús + flechas, Inicio o Fin</td><td>Seleccionar celdas en la hoja; Ctrl + A selecciona todo y Escape quita la selección</td></tr>
         <tr><td>Ctrl + X · Ctrl + C · Ctrl + V</td><td>Cortar · copiar · pegar las celdas seleccionadas de la hoja (menú Edición)</td></tr>
         <tr><td>Ctrl + Mayús + H</td><td>Ir a la hoja de trabajo</td></tr>
@@ -3793,7 +3795,30 @@ function updateLive(){
   const [a,b]=cellHint(m); $('#liveName').textContent=a; $('#liveDesc').textContent=b;
   for(let d=1;d<=6;d++){ const k=keyBtn(d); k.classList.toggle('on', !!(latch&(1<<(d-1)))); }
 }
+// Comienzo de cada compás en la hoja, en orden de lectura: el de la palabra braille con su primera nota o silencio
+function measureStops(){
+  const out=[], seen=new Set();
+  for(const p of partsOf(P)) for(const m of p.measures){
+    let at=Infinity; for(const e of m.evs) if(e.tok && e.tok.start<at) at=e.tok.start;
+    if(at===Infinity) continue;
+    let i=at; while(i>0 && cells[i-1]!==SPACE && cells[i-1]!==NL) i--;
+    if(seen.has(i)) i=at; if(seen.has(i)) continue;
+    seen.add(i); out.push({at:i, no:m.no});
+  }
+  return out.sort((x,y)=>x.at-y.at);
+}
+// Ctrl + flecha derecha o izquierda: compás siguiente o anterior, y dice su número (como en el Transcriptor)
+function measureMove(dir){
+  const L=measureStops(); if(!L.length) return false;
+  const to=dir>0 ? L.find(x=>x.at>caret) : L.filter(x=>x.at<caret).pop();
+  caret=to ? to.at : dir>0 ? cells.length : 0; selAnchor=null; navOn=true;
+  renderBraille(); updateStatus(); highlightInk();
+  const c=sheetEl.querySelector('.cell.caret,.eol.caret'); if(c) try{ c.scrollIntoView({block:'nearest'}); }catch(e){}
+  announce(to ? `Compás ${to.no}` : dir>0 ? 'Final de la partitura' : 'Inicio de la partitura');
+  return true;
+}
 const sheetKeyDown=e=>{
+  if(e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && (e.code==='ArrowRight'||e.code==='ArrowLeft') && !hdrEdit){ if(measureMove(e.code==='ArrowRight'?1:-1)) e.preventDefault(); return; }
   if(e.shiftKey && !e.altKey && ((e.ctrlKey && (e.code==='Home'||e.code==='End')) || (!e.ctrlKey && !e.metaKey && ['ArrowLeft','ArrowRight','Home','End'].includes(e.code)))){
     e.preventDefault();
     if(e.ctrlKey) extendSel(e.code==='Home'?0:cells.length);
