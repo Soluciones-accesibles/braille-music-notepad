@@ -1079,7 +1079,7 @@ function techAbc(ev){ let d='';
   { const gs=[ev.gstr,...(ev.notes||[]).slice(1).map(x=>x.gstr)].filter(Boolean); for(const g of gs) d+=`"_${CIRC[g-1]}"`; }
   if(ev.rhf) d+=`"_${ev.rhf}"`;
   if(ev.lhThumb) d+='!thumb!';
-  if(ev.glissIn) d+='!glissando)!';
+  if(ev.glissIn && !ev.glissIn.grace) d+='!glissando)!';
   if(ev.gliss && ev.glissTo) d+='!glissando(!';
   if(ev.natHarm) d+='!open!';
   if(ev.head==='slashEnd') d+='"^↘"';
@@ -1141,7 +1141,7 @@ function parse(cells,opts){ figDocFor=null;
   };
   let header=null, last=null, lastAbs=null, small=false, vsign=false, vsD=null, pend=[], lineStart=true, lineNo=1;
   let decoQ=[], lastEvAny=null; // dinámicas que esperan su nota; último evento sonoro
-  let voice=1, needOct=false, mrOct=false, octWhy=null, convNext=false, repSep=false, parenOpen=false, graceRun=false, lineSegno=null, altPend=null, tremRun=null, gstrRun=null, headRun=null, harmRun=false;   // octWhy: la próxima nota lleva octava por un signo anterior (MBC 2015)
+  let voice=1, needOct=false, mrOct=false, octWhy=null, convNext=false, repSep=false, parenOpen=false, graceRun=false, lineSegno=null, altPend=null, tremRun=null, gstrRun=null, headRun=null, harmRun=false, tupHold=null;   // octWhy: la próxima nota lleva octava por un signo anterior (MBC 2015)
      // voz dentro del compás (signo de acorde) y octava obligatoria tras él
   // Duplicación (regla de los 4): signos activos y cuántas notas abarcan
   const newDbl=()=>({art:new Map(), tup:null, slur:null, int:new Map()});
@@ -1244,6 +1244,21 @@ function parse(cells,opts){ figDocFor=null;
     const atHead=headOK; if(c!==SPACE && c!==NL) headOK=false;
     if(MARG && MARG[i]){ const m=MARG[i], mt=tok(i,m.end,'mnum',`Número de compás ${m.n}`,['compás',String(m.n)]);
       lineMnum=pushE({type:'mnum',n:m.n,tok:mt}); lineMnum.part=null; headOK=true; i=m.end; continue; }
+    // Metrónomo dentro de la música, con o sin paréntesis: figura, 2-3-5-6 y número («⠠⠄⠹⠶⠼⠁⠃⠚⠠⠄»)
+    if(pend.length===0 && !last && (i===0 || cells[i-1]===SPACE || cells[i-1]===NL)){
+      const pr=c===B(6) && nx===B(3); let j=i+(pr?2:0); const nc=cells[j];
+      if(NOTE_PITCH[nc&PMASK]!==undefined){ let dt=false; j++; if(cells[j]===B(3)){ dt=true; j++; }
+        if(cells[j]===B(2356) && cells[j+1]===NUM){ j+=2; let v=''; while(UPPER[cells[j]]!==undefined){ v+=UPPER[cells[j]]; j++; }
+          const cl=!pr || (cells[j]===B(6) && cells[j+1]===B(3)); if(pr) j+=2;
+          if(cl && Number(v)>=20 && Number(v)<=400 && (cells[j]===SPACE || cells[j]===NL || cells[j]===undefined)){
+            const u=((nc&4)?((nc&32)?64:32):((nc&32)?16:8)), F=METRO_FIG[u]||METRO_FIG[16];
+            pushE({type:'tempo',q:Number(v)*u*(dt?1.5:1)/16,cell:i}); tok(i,j,'dyn',`Tempo: ${F.n}${dt?' con puntillo':''} = ${Number(v)}`,['tempo',`${F.s} = ${Number(v)}`]); i=j; continue; } } }
+    }
+    // «⠼⠁⠛⠄ » después del guion musical: la línea sigue el compás empezado en la anterior
+    if(atHead && c===NUM && UPPER[nx]!==undefined && T.length>1 && T[T.length-1].kind==='line' && T[T.length-2].kind==='hyphen'){
+      let k=i+1, up=''; while(UPPER[cells[k]]!==undefined){ up+=UPPER[cells[k]]; k++; }
+      if(cells[k]===B(3) && cells[k+1]===SPACE){ k++; let r=k; while(cells[r]===SPACE) r++;
+        if(cells[r]!==NL && cells[r]!==undefined){ tok(i,k,'mnum',`Número de compás ${Number(up)} (continúa)`,['compás',String(Number(up))+'.']); tok(k,r,'indent','Sangría',''); headOK=true; i=r; continue; } } }
     if(atHead && c===B(2356)){ let e=i; while(e<n && cells[e]!==NL) e++; const q=quotedLine(cells,i,e);
       if(q){ if(pend.length) flushPend(false); decoQ.push({abc:`"^${q}"`,mk:{kind:'words',text:q,above:true}}); tok(i,e,'dyn',`Indicación: ${q}`,['texto',q.slice(0,16)]); i=e; continue; } }
     // Líneas propias: letra, análisis armónico y guía de ensayo (Formato › Insertar)
@@ -1451,6 +1466,13 @@ function parse(cells,opts){ figDocFor=null;
       pushE({type:'final', cell:i}); tok(i,i+2+(cells[i+2]===B(3)?1:0),'final','Doble barra final',['doble barra','final']); last=null; voice=1; octWhy='Después de una doble barra, la primera nota lleva signo de octava (MBC 2015, 1.10.3)'; i+=2+(cells[i+2]===B(3)?1:0); continue;
     }
     // Signo de acorde de compás completo (in-accord): lo que sigue es la segunda voz del mismo compás
+    // Fin de la ceja (5 · 2-3) después de la última nota que abarca
+    if(c===B(5) && nx===B(23) && last && pend.length===0 && [SPACE,NL,undefined,B(126),B(4)].includes(nx2)){
+      tok(i,i+2,'after','Fin de la ceja',['fin','ceja']); PX.guitar=true; i+=2; continue;
+    }
+    // La duplicación de un grupo irregular es de su voz: la cópula la deja en suspenso hasta el compás siguiente
+    if(tupHold && voice===1){ if(!dbl.tup) dbl.tup=tupHold; tupHold=null; }
+    if(voice===1 && dbl.tup && last && pend.length===0 && ((c===B(126) && nx===B(345)) || (c===B(5) && nx===B(2)))){ tupHold=dbl.tup; dbl.tup=null; }
     // Cópula parcial: 4-6 · 1-3 divide el compás; 5 · 2 separa las dos voces dentro de la parte
     if(started() && pend.length===0 && c===B(46) && nx===B(13)){
       pushE({type:'mdiv',cell:i}); tok(i,i+2,'mdiv',voice===2?'División de compás: termina la cópula parcial':'División de compás',['división','compás']);
@@ -1693,7 +1715,7 @@ function parse(cells,opts){ figDocFor=null;
       if(octP){ const step=((abs%7)+7)%7; abs=octP.val*7+step; }
       // Los intervalos se escriben por orden de cercanía: uno menor que el anterior, sin octava, es compuesto (⠼⠬: cuarta y décima)
       let comp=false;
-      if(!octP && last.notes.length>1){ const pn=last.notes[last.notes.length-1]; if(pn.auto==null && !pn.octGiven) while((abs-pn.abs)*dir<=0){ abs+=7*dir; comp=true; } }
+      if(!octP && last.notes.length>1){ const pn=last.notes[last.notes.length-1]; if(pn.auto==null) while((abs-pn.abs)*dir<=0){ abs+=7*dir; comp=true; } }
       const gsP=pend.find(p=>p.kind==='gstr');
       const nt={abs, octGiven:!!octP, gstr:gsP?gsP.val:null, acc: accP?accP.val:null, accAdded:!!(accP&&accP.added)}; pend=[];
       const step=((abs%7)+7)%7, oc=Math.floor(abs/7);
@@ -1713,6 +1735,27 @@ function parse(cells,opts){ figDocFor=null;
       last.notes.push(nt); (last.intSingle=last.intSingle||[]).push(nInt);
       tok(start,i+1,'interval', `Intervalo de ${INT_NAME[nInt]} ${dir<0?'descendente':'ascendente'}: ${what}`, [`${INT_NAME[nInt].slice(0,3)}.`, capv]);
       i++; continue;
+    }
+    // Número suelto al final de la línea («⠼⠃»): repite esos últimos compases
+    if(c===NUM && pend.length===0 && !last && !atHead && cells[i-1]===SPACE && UPPER[nx]!==undefined){
+      let j=i+1, v=''; while(UPPER[cells[j]]!==undefined){ v+=UPPER[cells[j]]; j++; }
+      if(cells[j]===NL && Number(v)>=1 && Number(v)<=8){
+        const b=Number(v), ev={type:'segnoRep',back:b,count:b,cell:i,voice}; ensureHeader(); musicStart();
+        ev.tok=tok(i,j,'segnoRep',b>1?`Repite los ${b} últimos compases`:'Repite el último compás',['repet.',`×${b}`]);
+        pushE(ev); last=ev; octWhy='Después de una repetición por números, la primera nota lleva signo de octava'; i=j; continue; }
+    }
+    // Ligadura de prolongación repetida al empezar la línea o el compás: continúa la de la nota anterior
+    if(pend.length===0 && !last && lastEvAny && lastEvAny.type==='note' && lastEvAny.tie && (c===B(4)||c===B(46)) && nx===B(14) && nx2!==SPACE && nx2!==NL && nx2!==undefined){
+      tok(i,i+2,'prefix','Continúa la ligadura de prolongación del compás anterior',['ligadura','continúa']); i+=2; continue;
+    }
+    // Repetición por números (MBC 2015, 18; Manual Internacional): ⠼⠓⠼⠙ retrocede ocho compases y repite cuatro
+    if(c===NUM && pend.length===0 && UPPER[nx]!==undefined && (i===0 || cells[i-1]===SPACE || cells[i-1]===NL)){
+      let j=i+1, bk='', ct=''; while(UPPER[cells[j]]!==undefined){ bk+=UPPER[cells[j]]; j++; }
+      if(cells[j]===NUM){ j++; while(UPPER[cells[j]]!==undefined){ ct+=UPPER[cells[j]]; j++; }
+        if(ct && Number(bk)>0 && Number(ct)>0 && (cells[j]===SPACE || cells[j]===NL || cells[j]===undefined || (cells[j]===B(126) && cells[j+1]===B(13)))){
+          const b=Number(bk), q=Number(ct), ev={type:'segnoRep',back:b,count:q,cell:i,voice}; ensureHeader(); musicStart();
+          ev.tok=tok(i,j,'segnoRep',`Retrocede ${b} ${b>1?'compases':'compás'} y repite ${q}`,['repet.',`-${b} ×${q}`]);
+          pushE(ev); last=ev; octWhy='Después de una repetición por números, la primera nota lleva signo de octava'; i=j; continue; } }
     }
     if(c===NUM && pend.length===0){
       let j=i+1, up=''; while(j<n && UPPER[cells[j]]!==undefined){ up+=UPPER[cells[j]]; j++; }
@@ -1908,7 +1951,7 @@ function parse(cells,opts){ figDocFor=null;
     // Duplicación: el grupo siguiente empieza solo, sin signo, mientras la duplicación siga abierta
     if(take && (ev.tupDblStart||ev.tupAuto)){
       let kk=E.indexOf(cand[take-1])+1;
-      while(kk<E.length && E[kk].type!=='note' && E[kk].type!=='rest' && E[kk].type!=='final') kk++;
+      const v0=ev.voice||1; while(kk<E.length && E[kk].type!=='final' && !((E[kk].type==='note'||E[kk].type==='rest') && ((E[kk].voice||1)===v0 || E[kk].tupStart))) kk++;   // el grupo sigue en su voz, aunque haya una cópula en medio
       const nx=E[kk]; if(nx && nx.tupDbl===nn && !nx.tupStart){ nx.tupStart=nn; nx.tupAuto=true; }
     }
     ev.tupMembers=cand.slice(0,take);   // la comprobación se hace después de leer los valores ambiguos
@@ -1938,7 +1981,7 @@ function parse(cells,opts){ figDocFor=null;
   const musical=[]; let attrCarry=[];
   for(const m of measures){
     if(m.evs.some(e=>e.type==='note'||e.type==='rest'||e.type==='repeat'||e.type==='segnoRep')){ if(attrCarry.length){ m.evs=attrCarry.concat(m.evs); attrCarry=[]; } musical.push(m); }
-    else attrCarry.push(...m.evs.filter(e=>(musical.length && ['key','clef','time'].includes(e.type)) || e.type==='jump'));
+    else attrCarry.push(...m.evs.filter(e=>(musical.length && ['key','clef','time'].includes(e.type)) || e.type==='jump' || e.type==='tempo'));
   }
   // Repeticiones: se sustituye cada signo por la música que repite
   { const isMus=e=>e.type==='note'||e.type==='rest';
@@ -1955,8 +1998,8 @@ function parse(cells,opts){ figDocFor=null;
       // Repetición desde un segno: los compases del pasaje marcado se copian en su lugar
       { const m=musical[k], sr=m.evs.find(e=>e.type==='segnoRep');
         if(sr){
-          const si=musical.findIndex((x,q)=>q<k && x.evs.some(e=>e.type==='segno' && e.letter===sr.letter));
-          if(si<0){ sr.tok.kind='error'; sr.tok.label=`Repetición desde el segno ${sr.letter.toUpperCase()}, pero no hay ningún segno ${sr.letter.toUpperCase()} antes en esta parte`; m.evs=m.evs.filter(e=>e!==sr); if(!m.evs.some(isMus)){ musical.splice(k,1); k--; } continue; }
+          const si=sr.back ? k-sr.back : musical.findIndex((x,q)=>q<k && x.evs.some(e=>e.type==='segno' && e.letter===sr.letter));
+          if(si<0){ sr.tok.kind='error'; sr.tok.label=sr.back ? `Repetición que retrocede ${sr.back} compases, pero antes solo hay ${k}` : `Repetición desde el segno ${sr.letter.toUpperCase()}, pero no hay ningún segno ${sr.letter.toUpperCase()} antes en esta parte`; m.evs=m.evs.filter(e=>e!==sr); if(!m.evs.some(isMus)){ musical.splice(k,1); k--; } continue; }
           let cnt=sr.count; if(!cnt){ let j=si; while(j<k && !musical[j].evs.some(e=>e.type==='segnoEnd')) j++; cnt=j-si+1; }
           cnt=Math.min(cnt,k-si);
           const copies=[]; for(let q=0;q<cnt;q++){ const src=musical[si+q];
@@ -1973,10 +2016,10 @@ function parse(cells,opts){ figDocFor=null;
         if(!src){ rep.tok.kind='error'; rep.tok.label='Repetición de compás sin compás anterior que repetir';
           const rest=m.evs.filter(e=>e.type!=='repeat'); if(musical[k+1]) musical[k+1].evs=[...rest.filter(e=>['key','clef','time'].includes(e.type)),...musical[k+1].evs]; musical.splice(k,1); k--; continue; }
         rep.tok.label = rep.count>1 ? `Repetición del compás anterior, ${rep.count} veces` : 'Repetición del compás anterior';
-        const srcMus=src.evs.filter(isMus);
+        const srcMus=src.evs.filter(isMus), sepV=e=>['inacc','pinacc','mdiv'].includes(e.type), srcAll=src.evs.filter(e=>isMus(e)||sepV(e));
         if(srcMus.every(e=>e.type==='rest')) W.push({level:'warn',text:`Celda ${rep.tok.start+1}: la repetición de compás no se usa para compases de silencio.`});
         const first=srcMus.find(e=>e.type==='note'), dOct = rep.octave!=null && first ? rep.octave-Math.floor(first.notes[0].abs/7) : 0;
-        const build=()=>{ const cps=srcMus.map(e=>clone(e,rep,dOct)); finishCopies(cps,rep); return cps; };
+        const build=()=>{ const cps=srcAll.map(e=>sepV(e)?e:clone(e,rep,dOct)); finishCopies(cps.filter(isMus),rep); return cps; };
         m.evs=[...m.evs.filter(e=>e.type!=='repeat'), ...build()]; m.repeated=true;
         for(let r=1;r<rep.count;r++){ musical.splice(k+r,0,{evs:build(), time:m.time, end:r===rep.count-1?m.end:'bar', repeated:true}); }
         if(rep.count>1){ m.end='bar'; k+=rep.count-1; }
@@ -2059,7 +2102,7 @@ function parse(cells,opts){ figDocFor=null;
   musical.forEach((m,idx)=>{
     const tm=m.time; m.full=tm?64*tm[0]/tm[1]:null;
     const voices=[1,2].map(v=>m.evs.filter(e=>(e.type==='note'||e.type==='rest') && (e.voice||1)===v));
-    for(const mu of voices) if(mu.length===1 && mu[0].type==='rest' && mu[0].d===0 && mu[0].dots===0 && m.full){ mu[0].units=m.full; mu[0].wholeBar=true; }
+    for(const mu of voices) if(mu.length===1 && mu[0].type==='rest' && mu[0].d===0 && mu[0].dots===0 && m.full){ mu[0].units=m.full; mu[0].wholeBar=true; mu[0].inVoice=m.evs.some(e=>e.type==='inacc'); }
     // Silencios de varios compases: número + silencio, o 2-3 silencios de redonda seguidos
     const mu=voices[0];
     if(mu.length===1 && mu[0].multi){ m.multi=mu[0].multi; mu[0].units=(m.full||64)*m.multi; mu[0].wholeBar=true; }
@@ -2079,7 +2122,7 @@ function parse(cells,opts){ figDocFor=null;
       if(partial) closePart();
     }
     m.total=voices[0].reduce((s,e)=>s+evUnits(e),0);
-    if(m.evs.some(e=>e.type==='inacc')) m.total2=voices[1].reduce((s,e)=>s+evUnits(e),0);
+    if(m.evs.some(e=>e.type==='inacc') && !m.evs.some(e=>e.type==='pinacc')) m.total2=voices[1].reduce((s,e)=>s+evUnits(e),0);
     // Plicas: la otra voz no puede pasar del final del compás
     let pos=0; m.stemOver=false;
     for(const e of voices[0]){ for(const s of e.stems||[]){ if(pos+stemUnits(s)>(m.full||Infinity)+1e-6) m.stemOver=true; } pos+=evUnits(e); }
@@ -2179,7 +2222,7 @@ function parse(cells,opts){ figDocFor=null;
   // Glissandos: la línea llega a la nota siguiente de la misma voz (o de la primera voz del compás que sigue)
   for(let k=0;k<E.length;k++){ const a=E[k]; if(!a.gliss) continue; let crossed=false;
     for(let q=k+1;q<E.length;q++){ const b=E[q]; if(b.part!==a.part) continue; if(b.type==='bar'||b.type==='final'){ crossed=true; continue; }
-      if(b.type==='note' && (b.voice||1)===(crossed?1:(a.voice||1))){ b.glissIn=true; a.glissTo=b; break; } } }
+      if(b.type==='note' && (b.voice||1)===(crossed?1:(a.voice||1))){ b.glissIn=a; a.glissTo=b; break; } } }
   return {tokens:T, events:E, header:header||{...st}, parts, measures:parts.length?parts[0].measures:[], warnings:W, final:{...st}, px:PX};
 }
 
@@ -2323,7 +2366,7 @@ function buildAbc(P,title,meta,room){
     if(ev.grace && out.endsWith('}') && map.length && map[map.length-1].ev.grace && map[map.length-1].e===out.length){   // varias apoyaturas seguidas: un solo grupo
       out=out.slice(0,-1); const s1=out.length; out+=ev.notes.map(n=>pitchAbc(n)).join('')+lenAbc(Math.min(un,8))+'}'; map[map.length-1].e=s1; map.push({s:s1,e:out.length,ev}); return; }
     if(ev.grace){ out+=`{${ev.graceLong?'':'/'}${ev.notes.map(n=>pitchAbc(n)).join('')}${lenAbc(Math.min(un,8))}}`; map.push({s,e:out.length,ev}); return; }
-    if(ev.type==='rest') body = deco + (ev.wholeBar ? 'Z' : 'z'+lenAbc(un));
+    if(ev.type==='rest') body = deco + (ev.wholeBar && !ev.inVoice ? 'Z' : 'z'+lenAbc(un));
     else if(PERC_AB.has(percAb(ev.part))) body = deco + 'B' + lenAbc(un) + (ev.tie?'-':'');   // percusión sin altura: en la línea única del pentagrama
     else { const allT=ev.tie && ev.notes.every(n=>isTied(ev,n));
       body = deco + (ev.notes.length>1 ? '['+ev.notes.map(n=>pitchAbc(n)+(!allT && isTied(ev,n)?'-':'')).join('')+']' : pitchAbc(ev.notes[0])) + lenAbc(un) + (allT?'-':''); }
@@ -3774,12 +3817,16 @@ function renderInk(){
     abcData={abc:abcData.abc.replace(/\s*$/,'\n').replace(/^X:1\n/,'X:1\n%%stretchlast 1\n')+`x${len} |\n`, map:[]}; }
   if(!window.ABCJS){ inkEl.innerHTML='<p class="ink-msg">Cargando el motor de partitura…</p>'; return; }
   try{
-    const res=ABCJS.renderAbc(inkEl, abcData.abc, {
+    const draw=abc=>ABCJS.renderAbc(inkEl, abc, {
       add_classes:true, staffwidth:staffW, scale,
       paddingleft:0,paddingright:0,paddingtop:6,paddingbottom:6,
       foregroundColor:'currentColor', selectionColor:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#0F6378',
       clickListener:onInkClick
     });
+    let res;
+    try{ res=draw(abcData.abc); }
+    catch(e){ if(!abcData.abc.includes('!glissando')) throw e;   // el motor no dibuja algunos glissandos: se dibuja el resto, con las mismas posiciones
+      res=draw(abcData.abc.replace(/!glissando[()]!/g,m=>' '.repeat(m.length))); }
     visual=res&&res[0];
     inkHeads();
     if(meta.copyright){ const cp=document.createElement('p'); cp.className='ink-copy'; cp.textContent=meta.copyright; inkEl.appendChild(cp); }
@@ -4195,7 +4242,7 @@ function brlMovements(text,tb){
 }
 // Texto en braille español dentro de un .brf («.FRANCISCO .TARREGA»): mayúscula 4-6 y letras acentuadas españolas
 const NA_ES_WORD=/^<?\.{0,2}[A-Z!(\/+)\]]{2,}[.'1,>]*$/i;
-const isNaEs=tr=>{ const t=tr.split(/\s+/).filter(x=>!/^[%<*]*#/.test(x)); return t.length>0 && t.some(x=>/^<?\.{1,2}[A-Z!(\/+)\]]{3,}/i.test(x)) && t.every(x=>NA_ES_WORD.test(x) && /[AEIOU!(\/+)]/i.test(x)); };
+const isNaEs=tr=>{ const t=tr.split(/\s+/).filter(x=>!/^[%<*]*#/.test(x) && x!=='-'); return t.length>0 && t.some(x=>/^<?\.{1,2}[A-Z!(\/+)\]]{3,}/i.test(x)) && t.every(x=>NA_ES_WORD.test(x) && /[AEIOU!(\/+)]/i.test(x)); };
 let ES_INV=null;
 function naToEs(s){ if(!ES_INV){ ES_INV={}; for(const k in ES_TBL) if(ES_INV[ES_TBL[k]]===undefined) ES_INV[ES_TBL[k]]=k; }
   return brlLineCells(s,'na').map(c=>c===SPACE?' ':(ES_INV[c]??'')).join(''); }
@@ -4222,6 +4269,9 @@ function readBrailleScore(text,tb){
     // números de página: una sola marca muy a la derecha, o al final de una línea de texto
     if(/^\s{15,}\S+$/.test(r) && /^[#a-z{]/i.test(tr) && tr.length<=12 && (tr[0]==='#' || /#[a-j]+/.test(tr))) continue;
     if(/^\s*(\S)\1{6,}\s*$/.test(r)) continue;   // líneas de separación (::::::)
+    // título repetido con el número de página al empezar cada página («      .ASTURIAS        #B»)
+    if(music && tb!=='unicode' && /^\s{6,}\S.*\s{4,}#[a-j]{1,3}$/i.test(r) && !musicLine(tr)){ const tt=tr.replace(/\s+#[a-j]+$/i,''); if(info.raw1 && info.raw1.includes(tt.toLowerCase())) continue; }
+    if(!music) info.raw1=(info.raw1||'')+'|'+tr.toLowerCase();
     const cs=brlLineCells(r,tb);
     const toks=tr.split(/\s+/);
     let text=false;
@@ -4266,7 +4316,10 @@ function readBrailleScore(text,tb){
   info.title=T.shift()||'';
   if(T.length && TEMPO_WORDS.test(T[T.length-1])) info.meta.tempo=T.pop().replace(/\.$/,'');
   { const k=T.findIndex(x=>/^\(.*\)$/.test(x)); if(k>=0) info.meta.subtitle=T.splice(k,1)[0]; }   // «(Mazurka)»
-  if(T.length){ const c=T.shift(); if(c.split(' ').length<=6 && !/^(para|for|op\.|en |de |del |sobre )/i.test(c)) info.meta.composer=c; else info.meta.subtitle=c; }
+  // «Isaac Albéniz (1860 - 1909)»: el autor; «Guitarra»: el instrumento
+  { const k=T.findIndex(x=>/^\D{4,}\(?\s*1[4-9]\d\d\b/.test(x)); if(k>=0) info.meta.composer=T.splice(k,1)[0].replace(/\s*\(?\s*1[4-9]\d\d.*$/,''); }
+  if(T.length && info.meta.composer && !info.meta.subtitle && /op\.|suite|sonat|concier|n\.?[ºo]/i.test(T[0])) info.meta.subtitle=T.shift();
+  if(T.length && !info.meta.composer){ const c=T.shift(); if(c.split(' ').length<=6 && !/^(para|for|op\.|en |de |del |sobre )/i.test(c)) info.meta.composer=c; else info.meta.subtitle=c; }
   if(T.length && !info.meta.composer && T[0].split(' ').length<=6) info.meta.composer=T.shift();
   const rest=[...T, ...cover, ...info.after]; if(info.foot.length) rest.push('Notas: '+info.foot.join(' ')); if(rest.length) info.meta.notes=rest.join('\n');
   return info;
@@ -4589,7 +4642,7 @@ function partChunks(Q,src){
     if(!ch) ch={pieces:[], w:1};
     ch.pieces.push({t, cells:src.slice(t.start,t.end)});
     if(t.ev && t.ev.multi) ch.w=t.ev.multi;
-    if(t.ev && t.ev.type==='repeat' && t.ev.count>1) ch.w=t.ev.count;
+    if(t.ev && (t.ev.type==='repeat' || t.ev.back) && t.ev.count>1) ch.w=t.ev.count;
   }
   flush();
   return {order:order.filter(id=>map.get(id).length), map};
