@@ -1014,7 +1014,7 @@ function posAt(cs,k){
   if(cs[k]!==B(345)) return null;
   const a=cs[k+1];
   // 7.ª sin punto 6: cuando la precede el signo de ceja (4-5-6, 4-5 o 4) o la sigue la línea de continuidad
-  if(a===B(25) && ([B(456),B(45),B(4)].includes(cs[k-1]) || cs[k+2]===B(3))) return {n:7,len:2};
+  if(a===B(25) && ([B(456),B(45),B(4)].includes(cs[k-1]) || (cs[k+2]===B(3) && cs[k+3]===B(3)))) return {n:7,len:2};
   if(a===B(345) && cs[k+2]===B(34)) return {n:'½',len:3};
   if(a===B(36)){ const b=POS_2ND[cs[k+2]]; if(b && b>=2) return {n:7+b,len:3}; return {n:8,len:2}; }
   const b=POS_2ND[a]; if(!b) return null;
